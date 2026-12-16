@@ -1,7 +1,7 @@
 pipeline {
   agent any
 
-  tools { nodejs 'NodeJS' }
+tools { nodejs 'NodeJS-26' }
 
   environment {
     BASE_URL = 'https://lms-frontend-hackathon-6dcccb9dd0fa.herokuapp.com'
