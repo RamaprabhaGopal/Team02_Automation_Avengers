@@ -14,3 +14,9 @@ Feature: Login
     Examples:
       | scenario            |
       | invalid_credentials |
+      | empty_username      |
+      | empty_password      |
+
+      Scenario: Login page is displayed successfully
+   Given Admin is on login Page
+    Then Admin should land on the login page
