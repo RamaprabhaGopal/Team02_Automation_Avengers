@@ -30,3 +30,7 @@ Then('Admin should land on home page', async ({ loginPage }) => {
 Then('Admin should see the error message from Excel', async ({ loginPage }) => {
   await loginPage.expectLoginError(expectedError);
 });
+
+Then('Admin should land on the login page', async ({ loginPage }) => {
+  await loginPage.expectLoginPageDisplayed();
+});
