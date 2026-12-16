@@ -2,13 +2,14 @@ pipeline {
   agent any
 
   tools { nodejs 'NodeJS-26' }
-
-  environment {
-    BASE_URL = 'https://lms-frontend-hackathon-6dcccb9dd0fa.herokuapp.com'
-    CI = 'true'
-    BROWSER_NAME = "${params.BROWSER ?: 'chromium'}"
-    TEST_TAG = "${params.TAG ?: ''}"
-  }
+environment {
+  BASE_URL = 'https://lms-frontend-hackathon-6dcccb9dd0fa.herokuapp.com'
+  CI = 'true'
+  BROWSER_NAME = "${params.BROWSER ?: 'chromium'}"
+  TEST_TAG = "${params.TAG ?: ''}"
+  LOGIN_USERNAME = credentials('lms-login-username')
+  LOGIN_PASSWORD = credentials('lms-login-password')
+}
 
   parameters {
     string(name: 'TAG', defaultValue: '', description: 'Optional tag, e.g. @program')
