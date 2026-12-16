@@ -1,11 +1,13 @@
 pipeline {
   agent any
 
-tools { nodejs 'NodeJS-26' }
+  tools { nodejs 'NodeJS-26' }
 
   environment {
     BASE_URL = 'https://lms-frontend-hackathon-6dcccb9dd0fa.herokuapp.com'
     CI = 'true'
+    BROWSER_NAME = "${params.BROWSER ?: 'chromium'}"
+    TEST_TAG = "${params.TAG ?: ''}"
   }
 
   parameters {
@@ -17,7 +19,7 @@ tools { nodejs 'NodeJS-26' }
     stage('Install') {
       steps {
         sh 'npm ci'
-        sh 'npx playwright install --with-deps'
+        sh 'npx playwright install'
       }
     }
 
@@ -26,10 +28,10 @@ tools { nodejs 'NodeJS-26' }
         sh 'rm -rf allure-results allure-report'
         sh '''
           npx bddgen
-          if [ -n "$TAG" ]; then
-            npx playwright test --project=$BROWSER --grep "$TAG"
+          if [ -n "$TEST_TAG" ]; then
+            npx playwright test --project=$BROWSER_NAME --grep "$TEST_TAG"
           else
-            npx playwright test --project=$BROWSER
+            npx playwright test --project=$BROWSER_NAME
           fi
         '''
       }
