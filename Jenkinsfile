@@ -2,18 +2,19 @@ pipeline {
   agent any
 
   tools { nodejs 'NodeJS-26' }
-environment {
-  BASE_URL = 'https://lms-frontend-hackathon-6dcccb9dd0fa.herokuapp.com'
-   INVALID_URL = 'https://lms-frontend-hackathon-6dcccb9p.com/login/invalid-url-xyz'
-  CI = 'true'
-  BROWSER_NAME = "${params.BROWSER ?: 'all'}"
-  TEST_TAG = "${params.TAG ?: ''}"
-  LOGIN_USERNAME = credentials('lms-login-username')
-  LOGIN_PASSWORD = credentials('lms-login-password')
-}
+
+  environment {
+    BASE_URL = 'https://lms-frontend-hackathon-6dcccb9dd0fa.herokuapp.com'
+    INVALID_URL = 'https://lms-frontend-hackathon-6dcccb9p.com/login/invalid-url-xyz'
+    CI = 'true'
+    BROWSER_NAME = "${params.BROWSER ?: 'all'}"
+    TEST_TAG = "${params.TAG ?: ''}"
+    LOGIN_USERNAME = credentials('lms-login-username')
+    LOGIN_PASSWORD = credentials('lms-login-password')
+  }
 
   parameters {
-    string(name: 'TAG', defaultValue: '', description: 'Optional tag, e.g. @program')
+    string(name: 'TAG', defaultValue: '', description: 'Optional tag, e.g. @login')
     choice(name: 'BROWSER', choices: ['all', 'chromium', 'firefox', 'webkit'],
          description: 'Run one browser, or all')
   }
@@ -32,16 +33,16 @@ environment {
         sh '''
           npx bddgen
 
-          if [ "$BROWSER_NAME" = "all" ]; then
-            PROJECT_FLAG=""
+          if [ -n "$TEST_TAG" ]; then
+            GREP="--grep $TEST_TAG"
           else
-            PROJECT_FLAG="--project=$BROWSER_NAME"
+            GREP=""
           fi
 
-          if [ -n "$TEST_TAG" ]; then
-            npx playwright test $PROJECT_FLAG --grep "$TEST_TAG"
+          if [ "$BROWSER_NAME" = "all" ]; then
+            npx playwright test $GREP
           else
-            npx playwright test $PROJECT_FLAG
+            npx playwright test --project="$BROWSER_NAME" $GREP
           fi
         '''
       }
