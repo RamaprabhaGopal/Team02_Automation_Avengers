@@ -11,7 +11,7 @@ export default defineConfig({
   globalSetup: './global-setup.js',
   testDir,
   fullyParallel: false,
-  workers: 1,
+  workers: 4,
   timeout: 60000,
   expect: { timeout: 10000 },
   retries: process.env.CI ? 1 : 0,
