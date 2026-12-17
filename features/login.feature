@@ -20,3 +20,28 @@ Feature: Login
       Scenario: Login page is displayed successfully
    Given Admin is on login Page
     Then Admin should land on the login page
+
+    Scenario: Access app with invalid URL
+  Given Admin is on the browser
+  When Admin enters the invalid LMS app URL
+  Then Admin should receive application error
+
+  Scenario: Broken link verification
+  Given Admin is on the browser
+  When Admin enters the valid LMS app URL
+  Then Admin should see the link is not broken
+
+  Scenario: Application title is displayed
+    Given Admin is on the browser
+    When Admin enters the valid LMS app URL
+    Then Admin should see the page title "LMS"
+
+  Scenario: Application Logo is displayed
+  Given Admin is on the browser
+  When Admin enters the valid LMS app URL
+  Then Admin should see the application logo
+
+  Scenario: Company name is displayed
+  Given Admin is on the browser
+  When Admin enters the valid LMS app URL
+  Then Admin should see company name below the app name
