@@ -82,17 +82,20 @@ this.dropdownOptions = this.page.locator('mat-option, option, [role="option"]');
     await this.login(username, password, role);
   }
 
-  async openLoggedIn() {
-    logger.info('Opening app with saved session from .auth/session.json');
-    const session = fs.readFileSync('.auth/session.json', 'utf8');
-    await this.page.addInitScript((data) => {
-      for (const [k, v] of Object.entries(JSON.parse(data))) {
-        if (k !== 'lastRoute') sessionStorage.setItem(k, v);
-      }
-    }, session);
-    await this.open();
-    await this.expectLoggedIn();
+async openLoggedIn() {
+  logger.info('Opening app with saved session from .auth/session.json');
+  if (!fs.existsSync('.auth/session.json')) {
+    throw new Error('Missing .auth/session.json. Global setup did not run.');
   }
+  const session = fs.readFileSync('.auth/session.json', 'utf8');
+  await this.page.addInitScript((data) => {
+    for (const [k, v] of Object.entries(JSON.parse(data))) {
+      if (k !== 'lastRoute') sessionStorage.setItem(k, v);
+    }
+  }, session);
+  await this.page.goto(process.env.BASE_URL);
+  await this.expectLoggedIn();
+}
 
   async extractBannerText() {
     logger.info('Extracting text from banner image using OCR');
