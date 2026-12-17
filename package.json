@@ -18,6 +18,10 @@
     "playwright-bdd": "^9.2.1"
   },
   "dependencies": {
+    "sharp": "^0.35.6",
+    "tesseract.js": "^7.0.0",
+    "winston": "^3.19.0",
+    "winston-daily-rotate-file": "^5.0.0",
     "xlsx": "^0.18.5"
   }
 }
