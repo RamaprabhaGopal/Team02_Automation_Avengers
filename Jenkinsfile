@@ -6,7 +6,7 @@ environment {
   BASE_URL = 'https://lms-frontend-hackathon-6dcccb9dd0fa.herokuapp.com'
    INVALID_URL = 'https://lms-frontend-hackathon-6dcccb9p.com/login/invalid-url-xyz'
   CI = 'true'
-  BROWSER_NAME = "${params.BROWSER ?: 'chromium'}"
+  BROWSER_NAME = "${params.BROWSER ?: 'all'}"
   TEST_TAG = "${params.TAG ?: ''}"
   LOGIN_USERNAME = credentials('lms-login-username')
   LOGIN_PASSWORD = credentials('lms-login-password')
@@ -14,7 +14,8 @@ environment {
 
   parameters {
     string(name: 'TAG', defaultValue: '', description: 'Optional tag, e.g. @program')
-    choice(name: 'BROWSER', choices: ['chromium', 'firefox', 'webkit'], description: 'Browser project')
+    choice(name: 'BROWSER', choices: ['all', 'chromium', 'firefox', 'webkit'],
+         description: 'Run one browser, or all')
   }
 
   stages {
@@ -30,10 +31,17 @@ environment {
         sh 'rm -rf allure-results allure-report'
         sh '''
           npx bddgen
-          if [ -n "$TEST_TAG" ]; then
-            npx playwright test --project=$BROWSER_NAME --grep "$TEST_TAG"
+
+          if [ "$BROWSER_NAME" = "all" ]; then
+            PROJECT_FLAG=""
           else
-            npx playwright test --project=$BROWSER_NAME
+            PROJECT_FLAG="--project=$BROWSER_NAME"
+          fi
+
+          if [ -n "$TEST_TAG" ]; then
+            npx playwright test $PROJECT_FLAG --grep "$TEST_TAG"
+          else
+            npx playwright test $PROJECT_FLAG
           fi
         '''
       }
