@@ -53,7 +53,7 @@ Given('Admin is on the browser', async ({ page }) => {
   await page.goto('about:blank');
 });
 
-When('Admin enters an invalid LMS app URL', async ({ page }) => {
+When('Admin enters the invalid LMS app URL', async ({ page }) => {
   const invalidUrl = process.env.INVALID_URL;
   if (!invalidUrl) {
     throw new Error('INVALID_URL is not set. Add it to .env or Jenkins environment variables.');
