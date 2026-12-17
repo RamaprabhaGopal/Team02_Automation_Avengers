@@ -5,8 +5,8 @@ import { expect } from '@playwright/test';
 import { logger } from '../utils/logger.js';
 
 let expectedError;
-let navigationError;
 let validUrlResponse;
+let navigationError;
 
 // Login
 Given('Admin is on login Page', async ({ loginPage }) => {
@@ -53,15 +53,18 @@ Given('Admin is on the browser', async ({ page }) => {
   await page.goto('about:blank');
 });
 
-When('Admin enters the invalid LMS app URL', async ({ page }) => {
-  logger.info(`STEP: Admin enters invalid URL: ${process.env.INVALID_URL}`);
-  navigationError = undefined;
+When('Admin enters an invalid LMS app URL', async ({ page }) => {
+  const invalidUrl = process.env.INVALID_URL;
+  if (!invalidUrl) {
+    throw new Error('INVALID_URL is not set. Add it to .env or Jenkins environment variables.');
+  }
+
+  navigationError = undefined; 
   try {
-    await page.goto(process.env.INVALID_URL);
-    logger.warn('Invalid URL loaded without a navigation error');
-  } catch (e) {
-    navigationError = e;
-    logger.info(`Navigation failed as expected: ${e.message.split('\n')[0]}`);
+    await page.goto(invalidUrl);
+  } catch (error) {
+    navigationError = error;
+    logger.info(`Navigation failed as expected: ${error.message.split('\n')[0]}`);
   }
 });
 
