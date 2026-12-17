@@ -9,15 +9,20 @@ export class LoginPage {
   constructor(page) {
     this.page = page;
 
-    // Locators
-    this.username = page.getByLabel(/user/i).first();
-    this.password = page.getByLabel(/password/i).first();
-    this.roleDropdown = page.getByRole('combobox').first();
-    this.loginButton = page.getByRole('button', { name: /login/i });
-    this.welcomeText = page.getByText(/welcome/i).first();
-    this.errorMessages = page.locator('mat-error, [role="alert"]');
-    this.logo = page.locator('img.images');
-    this.bannerImage = page.locator('.image-container');
+  // Locators
+  this.username = page.getByLabel(/user/i).first();
+  this.password = page.getByLabel(/password/i).first();
+  this.roleDropdown = page.locator('select, mat-select, [role="combobox"]').first();
+  this.firstFormField = page.locator('mat-form-field').first();
+  this.loginButton = page.getByRole('button', { name: /login/i });
+  this.welcomeText = page.getByText(/welcome/i).first();
+  this.errorMessages = page.locator('mat-error, [role="alert"]');
+  this.logo = page.locator('img.images');
+  this.bannerImage = page.locator('.image-container');
+  this.secondFormField = page.locator('mat-form-field').nth(1);
+  this.passwordAsterisk = this.secondFormField.locator('.mat-placeholder-required');
+this.dropdownPlaceholder = this.roleDropdown.locator('.mat-select-placeholder, mat-label').first();
+this.dropdownOptions = this.page.locator('mat-option, option, [role="option"]');
   }
 
   roleOption(role) {
@@ -32,11 +37,25 @@ export class LoginPage {
   }
 
   // Actions
-  async open() {
-    logger.info(`Opening LMS app: ${process.env.BASE_URL}`);
-    await this.page.goto(process.env.BASE_URL);
-    logger.debug(`Page loaded: ${this.page.url()}`);
+  // async open() {
+  //   logger.info(`Opening LMS app: ${process.env.BASE_URL}`);
+  //   await this.page.goto(process.env.BASE_URL);
+  //   logger.debug(`Page loaded: ${this.page.url()}`);
+  // }
+ async open() {
+  logger.info(`Opening LMS app: ${process.env.BASE_URL}`);
+  try {
+    await this.page.goto(process.env.BASE_URL, {
+      waitUntil: 'commit',
+      timeout: 60000,
+    });
+    await this.username.waitFor({ state: 'visible', timeout: 60000 });
+  } catch (error) {
+    logger.error(`Failed to open ${process.env.BASE_URL}: ${error.message.split('\n')[0]}`);
+    throw error;
   }
+  logger.debug(`Page loaded: ${this.page.url()}`);
+}
 
   async login(username, password, role) {
     const roleName = String(role || 'Admin').trim();
@@ -134,4 +153,54 @@ export class LoginPage {
     await expect(this.logo).toHaveJSProperty('complete', true);
     logger.info('Application logo verified');
   }
+async expectSingleDropdown() {
+  logger.info('Checking the role dropdown is displayed');
+  await expect(this.roleDropdown).toBeVisible();
+  await expect(this.roleDropdown).toBeEnabled();
+}
+
+async expectFirstFieldText(expectedText) {
+  logger.info(`Checking first text field shows "${expectedText}"`);
+  await expect(this.username).toBeVisible();
+  await expect(this.firstFormField).toContainText(new RegExp(expectedText, 'i'));
+}
+async expectSecondFieldText(expectedText) {
+  logger.info(`Checking second text field shows "${expectedText}"`);
+  await expect(this.password).toBeVisible();
+  await expect(this.secondFormField).toContainText(new RegExp(expectedText, 'i'));
+}
+
+async expectAsteriskForUserField() {
+  logger.info('Checking required asterisk is displayed for the user field');
+  await expect(this.userAsterisk).toBeVisible();
+  await expect(this.userAsterisk).toHaveText(/\*/);
+}
+
+async expectAsteriskForPasswordField() {
+  logger.info('Checking required asterisk is displayed for the password field');
+  await expect(this.passwordAsterisk).toBeVisible();
+  await expect(this.passwordAsterisk).toHaveText(/\*/);
+}
+
+async expectDropdownPlaceholder(expectedText) {
+  logger.info(`Checking dropdown shows placeholder "${expectedText}"`);
+  await expect(this.roleDropdown).toBeVisible();
+  await expect(this.dropdownPlaceholder).toContainText(new RegExp(expectedText.trim(), 'i'));
+}
+async expectDropdownOptions(expectedOptions) {
+  logger.info(`Checking dropdown options: ${expectedOptions.join(', ')}`);
+  await expect(this.roleDropdown).toBeVisible();
+  await this.roleDropdown.click();
+
+  await expect(this.dropdownOptions.first()).toBeVisible();
+
+  const texts = (await this.dropdownOptions.allTextContents()).map(t => t.trim().toLowerCase());
+  logger.info(`Dropdown rendered options: ${texts.join(', ')}`);
+
+  for (const expected of expectedOptions) {
+    expect(texts).toContain(expected.trim().toLowerCase());
+  }
+
+  await this.page.keyboard.press('Escape');
+}
 }

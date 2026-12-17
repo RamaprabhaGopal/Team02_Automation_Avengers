@@ -75,8 +75,10 @@ Then('Admin should receive application error', async () => {
 });
 
 When('Admin enters the valid LMS app URL', async ({ page }) => {
-  logger.info(`STEP: Admin enters valid URL: ${process.env.BASE_URL}`);
-  validUrlResponse = await page.goto(process.env.BASE_URL, { waitUntil: 'domcontentloaded' });
+  const baseUrl = process.env.BASE_URL;
+  if (!baseUrl) throw new Error('BASE_URL is not set.');
+  logger.info(`STEP: Admin enters valid URL: ${baseUrl}`);
+  validUrlResponse = await page.goto(baseUrl, { waitUntil: 'domcontentloaded'});
   logger.info(`Response status: ${validUrlResponse?.status()}`);
 });
 
@@ -110,4 +112,52 @@ Then('Admin should see company name below the app name', async ({ loginPage }) =
   expect(companyPos, 'Company name not found in banner').toBeGreaterThanOrEqual(0);
   expect(appNamePos).toBeLessThan(companyPos);
   logger.info('Company name appears below the app name');
+});
+Then('Admin should see {string}', async ({ page }, expectedText) => {
+  logger.info(`STEP: Admin should see "${expectedText}"`);
+  const message = page.getByText(expectedText, { exact: false });
+  await expect(message.first()).toBeVisible();
+  logger.debug(`Verified text visible: "${expectedText}"`);
+});
+
+Then('Admin should see two text field', async ({ loginPage }) => {
+  logger.info('STEP: Admin should see two text fields');
+  await expect(loginPage.username).toBeVisible();
+  await expect(loginPage.password).toBeVisible();
+   await expect(loginPage.username).toBeEditable();
+  await expect(loginPage.password).toBeEditable();
+  logger.info('Both username and password fields are visible');
+});
+
+Then('Admin should see one dropdown', async ({ loginPage }) => {
+  logger.info('STEP: Admin should see one dropdown');
+  await loginPage.expectSingleDropdown();
+});
+
+Then('Admin should see {string} in the first text field', async ({ loginPage }, expectedText) => {
+  logger.info(`STEP: Admin should see "${expectedText}" in the first text field`);
+  await loginPage.expectFirstFieldText(expectedText);
+});
+Then('Admin should see {string} in the second text field', async ({ loginPage }, expectedText) => {
+  logger.info(`STEP: Admin should see "${expectedText}" in the second text field`);
+  await loginPage.expectSecondFieldText(expectedText);
+});
+Then(/Admin should see asterisk mark\(\*\) symbol next to text for user field/, async ({ loginPage }) => {
+  logger.info('STEP: Admin should see asterisk mark(*) next to the user field');
+  await loginPage.expectAsteriskForUserField();
+});
+
+Then('Admin should see asterisk mark symbol next to password text', async ({ loginPage }) => {
+  logger.info('STEP: Admin should see asterisk mark next to the password field');
+  await loginPage.expectAsteriskForPasswordField();
+});
+
+Then('Admin should see {string} placeholder in dropdown', async ({ loginPage }, expectedText) => {
+  logger.info(`STEP: Admin should see "${expectedText}" placeholder in dropdown`);
+  await loginPage.expectDropdownPlaceholder(expectedText);
+});
+
+Then('Admin should see {string}, {string}, {string} options in dropdown', async ({ loginPage }, opt1, opt2, opt3) => {
+  logger.info(`STEP: Admin should see ${opt1}, ${opt2}, ${opt3} options in dropdown`);
+  await loginPage.expectDropdownOptions([opt1, opt2, opt3]);
 });
