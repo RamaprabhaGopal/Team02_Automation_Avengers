@@ -4,3 +4,15 @@ allure-results/
 allure-report/
 test-results/
 playwright-report/
+
+# Playwright
+node_modules/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+# OS and generated files
+.DS_Store
+logs/
+.features-gen/
+eng.traineddata

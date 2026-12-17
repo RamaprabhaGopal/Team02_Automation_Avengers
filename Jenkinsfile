@@ -4,6 +4,7 @@ pipeline {
   tools { nodejs 'NodeJS-26' }
 environment {
   BASE_URL = 'https://lms-frontend-hackathon-6dcccb9dd0fa.herokuapp.com'
+   INVALID_URL = 'https://lms-frontend-hackathon-6dcccb9p.com/login/invalid-url-xyz'
   CI = 'true'
   BROWSER_NAME = "${params.BROWSER ?: 'chromium'}"
   TEST_TAG = "${params.TAG ?: ''}"
