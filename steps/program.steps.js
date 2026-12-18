@@ -65,48 +65,89 @@ Then('Admin should see the footer as "In total there are z programs"',async ({ p
  await programPage.verifyFooterMessage();
 });
 
+/////////////////////////////ADD PROGRAM UI VALIDATION////////////////////////
+Given('Admin is on Program page', async ({ programPage }) => {
+  await programPage.VerifyProgramPageOnAddProgram();
+});
+When('Admin clicks on "Add New Program" under the "Program" menu bar',  async ({ programPage }) => {
+    await programPage.clickAddNewProgram();    
+  }
+);
+Then('Admin should see Program Details dialog', async ({ programPage }) => {
+    await programPage.verifyProgramDetailsDialog();   
+});
+//Scenario: Mandatory fields indicator
+Then('Admin should see red asterisk mark beside mandatory field "Name" and "status"', async ({ programPage }) => {
+    await programPage.verifyMandatoryFieldAsterisks();  
+});
+//Scenario: Name field is displayed
+Then('Admin should see the Name text box', async ({ programPage }) => {
+    await programPage.verifyProgramNameTextBox();  
+});
+//Scenario: Description field is displayed
+Then('Admin should see the Description text box', async ({ programPage }) => {
+    await programPage.verifyDescriptionTextBox();  
+});
+//Scenario: Status radio buttons are displayed
+Then('Admin should see Active and Inactive radio buttons', async ({ programPage }) => {
+    await programPage.verifyRadioButtons();  
+});
+//Scenario: Save and cancel buttons are displayed
+Then('Admin should see Save and Cancel button', async ({ programPage }) => {
+    await programPage.verifySaveCancelButtons();  
+});
 
 
+////////////////////////// ADD PROGRAM FUNCTIONAL VALIDATION ////////////////////////////////////////////
 
+//Scenario: Empty form submission
+Given('Admin is on Program details dialog box', async ({ programPage }) => {
+  await programPage.verifyProgramDialog();
+});
+When('Admin clicks Save button without entering mandatory',  async ({ programPage }) => {
+    await programPage.clickSaveButton();    
+  }
+);
+Then('Admin gets message field is required', async ({ programPage }) => {
+    await programPage.verifyMandatoryFieldValidation();   
+});
+//Scenario: Cancel button functionality
+When('Admin clicks Cancel button',  async ({ programPage }) => {
+    await programPage.clickCancelButton();    
+  }
+);
+Then('Admin can see Program Details form disappears', async ({ programPage }) => {
+    await programPage.verifyProgramDetailsFormDisappears();   
+});
+//Scenario: Close button (X) functionality
+When('Admin clicks X button',  async ({ programPage }) => {
+    await programPage.clickCloseButton();    
+  }
+);
+// Scenario: Add new program with valid details
+let programName;
+When('Admin enter valid details for mandatory fields and Click on save button',  async ({ programPage }) => {
+    programName = await programPage.generateUniqueProgramName();
+    await programPage.enterValidProgramDetails(programName);   
+    await programPage.clickSaveButton();
+  }
+);
+Then('Admin gets message {string}', async ({ programPage }, message) => {
+    await programPage.expectMessage(message);
+});
+//Scenario: Add new program with numeric program name
+When('Admin enters a numeric value as the Program Name',  async ({ programPage }) => {
+     await programPage.enterNumericProgramName();  
+  }
+);
+Then('Admin should see error message {string}', async ({ programPage }, message) => {
+    await programPage.expectMessage(message);
+});
+//Scenario: Verify added Program is created
+When('Admin searches with newly created {string}',  async ({ programPage }, programName) => {
+    await programPage.searchProgram(programName);    
+});
+Then('Admin should see the Records of the newly created Program details {string}', async ({ programPage }, programName) => {
+    await programPage.verifyProgramDetails(programName);
+});
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-//////////////////////////////////////////////////////////
-
-// Given('Admin is on Program details dialog box', async ({ programPage }) => {
-//   await programPage.openAddProgram();
-// });
-
-// When('Admin enter valid details for mandatory fields and Click on save button',
-//   async ({ programPage }) => {
-//     const d = getRow('Program', 'valid');
-//     await programPage.fillAndSave(d.ProgramName, d.Description, 'Active');
-//   }
-// );
-
-// Then('Admin gets message {string}', async ({ programPage }, message) => {
-//   await programPage.expectMessage(message);
-// });

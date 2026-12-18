@@ -1,4 +1,4 @@
-// Generated from: features/login.feature
+// Generated from: features\login.feature
 import { test } from "../../fixtures.js";
 
 test.describe('Login', () => {
@@ -42,7 +42,7 @@ test.describe('Login', () => {
 
 test.use({
   $test: [({}, use) => use(test), { scope: 'test', box: true }],
-  $uri: [({}, use) => use('features/login.feature'), { scope: 'test', box: true }],
+  $uri: [({}, use) => use('features\\login.feature'), { scope: 'test', box: true }],
   $bddFileData: [({}, use) => use(bddFileData), { scope: "test", box: true }],
 });
 

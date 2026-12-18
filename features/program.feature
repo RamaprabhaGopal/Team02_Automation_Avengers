@@ -4,7 +4,6 @@ Feature: Program
   Background:
     Given Admin is logged in to LMS Portal
 
-
   @Navigation
   Scenario: Program page navigation
     Given Admin is on home page after Login
@@ -89,18 +88,75 @@ Feature: Program
     When Admin clicks "Program" on the navigation bar
     Then Admin should see the footer as "In total there are z programs"
 
-  
+@UIValidation
+Scenario: Add New Program dialog is displayed
+    Given Admin is on Program page
+    When Admin clicks on "Add New Program" under the "Program" menu bar
+    Then Admin should see Program Details dialog
 
+@UIValidation    
+Scenario: Mandatory fields indicator
+  Given Admin is on Program page
+  When Admin clicks on "Add New Program" under the "Program" menu bar
+  Then Admin should see red asterisk mark beside mandatory field "Name" and "status"
 
+@UIValidation
+Scenario: Name field is displayed
+  Given Admin is on Program page
+  When Admin clicks on "Add New Program" under the "Program" menu bar
+  Then Admin should see the Name text box
 
+@UIValidation
+Scenario: Description field is displayed
+  Given Admin is on Program page
+  When Admin clicks on "Add New Program" under the "Program" menu bar
+  Then Admin should see the Description text box
 
+@UIValidation
+Scenario: Status radio buttons are displayed
+  Given Admin is on Program page
+  When Admin clicks on "Add New Program" under the "Program" menu bar
+  Then Admin should see Active and Inactive radio buttons
 
+@UIValidation
+Scenario: Save and cancel buttons are displayed
+  Given Admin is on Program page
+  When Admin clicks on "Add New Program" under the "Program" menu bar
+  Then Admin should see Save and Cancel button
 
+@AddProgramFunctional
+Scenario: Empty form submission
+  Given Admin is on Program details dialog box
+  When Admin clicks Save button without entering mandatory
+  Then Admin gets message field is required
 
+@AddProgramFunctional
+Scenario: Cancel button functionality
+  Given Admin is on Program details dialog box
+  When Admin clicks Cancel button
+  Then Admin can see Program Details form disappears
 
+@AddProgramFunctional
+Scenario: Close button (X) functionality
+  Given Admin is on Program details dialog box
+  When Admin clicks X button
+  Then Admin can see Program Details form disappears
 
+@AddProgramFunctional
+Scenario: Add new program with valid details
+  Given Admin is on Program details dialog box
+  When Admin enter valid details for mandatory fields and Click on save button
+  Then Admin gets message 'Program Created Successfully'
 
-  # Scenario: Admin creates a program with valid mandatory fields
-  #   Given Admin is on Program details dialog box
-  #   When Admin enter valid details for mandatory fields and Click on save button
-  #   Then Admin gets message "Successful"
+@AddProgramFunctional
+Scenario: Add new program with numeric program name
+  Given Admin is on Program details dialog box
+  When Admin enters a numeric value as the Program Name
+  Then Admin should see error message 'Enter 4–25 characters, starting with a letter. Only letters and hyphens are allowed'
+
+@AddProgramFunctional
+Scenario: Verify added Program is created
+  Given Admin is on Program page
+  When Admin searches with newly created "Python"
+  Then Admin should see the Records of the newly created Program details "Python"
+
