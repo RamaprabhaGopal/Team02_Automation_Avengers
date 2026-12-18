@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 
 export class HomePage {
   constructor(page) {
-    console.log('Page object:', page);
+   // console.log('Page object:', page);
     this.page = page;
     this.lmsTitle = page.getByText('LMS');
     this.navigationItems = page.locator('.mat-button-wrapper');
