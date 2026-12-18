@@ -343,4 +343,60 @@ await activeOption.click();
 
   await expect(batchRow).toBeVisible({ timeout: 15000 });
 }
+//18th december // Add New Batch - UI Validation
+
+async clickAddNewBatch() {
+  await this.page.getByRole('menuitem', { name: 'Add New Batch' }).click();
+}
+
+async verifyAddBatchUIElement(element) {
+  switch (element) {
+
+    case 'Batch Name':
+      await expect(
+        this.page.getByText('Batch Name', { exact: true })
+      ).toBeVisible();
+      break;
+
+    case 'Number of Classes':
+      await expect(
+        this.page.locator('#batchNoOfClasses')
+      ).toBeVisible();
+      break;
+
+    case 'Description':
+      await expect(
+        this.page.locator('#batchDescription')
+      ).toBeVisible();
+      break;
+
+    case 'Program Name dropdown':
+      await expect(
+        this.page.locator('input[placeholder="Select or type a program"]')
+      ).toBeVisible();
+      break;
+
+  case 'Status radio buttons':
+  await expect(
+    this.page.locator('.radio').filter({ hasText: 'Active' })
+  ).toBeVisible();
+
+  await expect(
+    this.page.locator('.radio').filter({ hasText: 'Inactive' })
+  ).toBeVisible();
+  break;
+      await expect(
+        this.page.getByText('Inactive', { exact: true })
+      ).toBeVisible();
+      break;
+
+    default:
+      throw new Error(`Unknown Batch UI element: ${element}`);
+  }
+}
+
+
+
+
+
 }

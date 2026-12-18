@@ -121,3 +121,20 @@ Then(
     await batchPage.verifyAddNewBatchDialog(dialog);
   }
 );
+
+//18th december// Add New Batch - Data Driven UI Validation
+
+Given('Admin is on the Batch page', async ({ batchPage }) => {
+  await batchPage.clickBatchMenu();
+});
+
+When('Admin clicks Add New Batch', async ({ batchPage }) => {
+  await batchPage.clickAddNewBatch();
+});
+
+Then(
+  'Admin should see the {string} on the Batch Details dialog box',
+  async ({ batchPage }, element) => {
+    await batchPage.verifyAddBatchUIElement(element);
+  }
+);

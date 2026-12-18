@@ -4,7 +4,6 @@ Feature: Batch Page Navigation
 
   Background:
     Given Admin is logged in to LMS Portal
-  @Batch_Excel
   Scenario Outline: Create Batch using Excel data
     Given Admin loads batch test data for "<Scenario>" from Excel
     When Admin creates a new Batch using Excel data
@@ -150,4 +149,17 @@ Feature: Batch Page Navigation
       | Batch Details |
 
 
-    
+   #TC00B13 - TC00B17
+  @Batch_Add_UI
+  Scenario Outline: Verify Add New Batch UI fields
+    Given Admin is on the Batch page
+    When Admin clicks Add New Batch
+    Then Admin should see the "<Element>" on the Batch Details dialog box
+
+    Examples:
+      | Element               |
+      | Batch Name            |
+      | Number of Classes     |
+      | Description           |
+      | Program Name dropdown |
+      | Status radio buttons  |   
