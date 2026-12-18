@@ -3,8 +3,8 @@ import { expect } from '@playwright/test';
 export class ProgramPage {
   constructor(page) {
     this.page = page;
-    this.menu = page.locator('#program');
-    this.addMenuItem = page.getByRole('menuitem', { name: /add new program/i });
+    this.program = page.locator('#program');
+    this.addNewProgram = page.getByRole('menuitem', { name: /add new program/i });
     this.manageProgramHeading = this.page.locator('mat-card-title .box').filter({ hasText: 'Manage Program' });
     this.multipleDeleteButton = this.page.locator('mat-card-title div.box button.p-button-danger');
     this.searchBar = page.locator('#filterGlobal');
@@ -21,15 +21,22 @@ export class ProgramPage {
     this.paginationInfo = this.page.locator('text=/Showing \\d+ to \\d+ of \\d+ entries/i');
     this.paginationControls = this.page.locator('.p-paginator');
     this.footerMessage = this.page.locator('text=/In total there are \\d+ programs/i');
-
-    this.dialog = page.locator('.p-dialog, p-dialog').first();
-    this.nameInput = this.dialog.locator('input[type="text"], input:not([type])').first();
-    this.descInput = this.dialog.locator('input[type="text"], input:not([type])').nth(1);
-    this.saveButton = this.dialog.getByRole('button', { name: /save/i });
+    this.dialog = this.page.getByRole('dialog', {name: 'Program Details'});
+    this.nameAsterisk = this.page.locator('label[for="programName"] span');
+    this.statusAsterisk = this.page.locator('.radio lable span');
+    this.programNameInput = this.page.locator('#programName');
+    this.descriptionInput = this.page.locator('#programDescription');
+    this.activeRadioButton = this.page.locator('p-radiobutton[ng-reflect-value="Active"] .p-radiobutton-box');
+    this.inactiveRadioButton = this.page.locator('p-radiobutton[ng-reflect-value="Inactive"] .p-radiobutton-box');
+    this.saveButton = this.page.getByRole('button', { name: 'Save' });
+    this.cancelButton = this.page.getByRole('button', { name: 'Cancel' });
+    this.closeButton = this.dialog.locator('button.p-dialog-header-close');
+    this.searchBox = this.page.getByPlaceholder('Search');
+    this.editButton = this.page.getByRole('button', { name: 'Edit' });
   }
 
   async verifyAddNewProgramSubMenu(){
-    await expect(this.addMenuItem).toBeVisible();
+    await expect(this.addNewProgram).toBeVisible();
   }
   async verifyManageProgramTitle(){
     await expect(this.manageProgramHeading).toBeVisible();
@@ -135,35 +142,103 @@ export class ProgramPage {
     // Verify total programs count
     expect(totalPrograms).toBeGreaterThanOrEqual(0);
 }
- 
 
-  /////////////////////////////////////////////////////////////////
-
-  async openAddProgram() {
-    this.page.on('response', async r => {
-      if (r.url().includes('/api/saveprogram')) {
-        console.log(r.status(), r.request().postData(), await r.text());
-      }
-    });
-    await this.menu.click();
-    await this.addMenuItem.click();
-    await expect(this.nameInput).toBeVisible();
+///////////////// ADD PROGRAM UI VALIDATION ///////////////
+  async VerifyProgramPageOnAddProgram(){
+    await this.program.click();
+    await expect(this.page).toHaveURL(
+    'https://lms-frontend-hackathon-6dcccb9dd0fa.herokuapp.com/program'
+    );    
+  }
+  async clickAddNewProgram(){
+      await this.addNewProgram.click();
+  }
+  async verifyProgramDetailsDialog() {
+   // console.log('Dialog count:', await this.page.locator('p-dialog').count());
+    await expect(this.dialog).toBeVisible();
+    await expect(this.dialog.locator('.p-dialog-title')).toHaveText('Program Details');
   }
 
-  async selectStatus(status) {
-    await this.dialog
-      .locator(`p-radiobutton:has(input[id="${status}"]) .p-radiobutton-box`)
-      .click();
+  async verifyMandatoryFieldAsterisks() {
+    await expect(this.nameAsterisk).toHaveText('*');
+    await expect(this.nameAsterisk).toHaveCSS('color', 'rgb(255, 0, 0)');
+    await expect(this.statusAsterisk).toHaveText('*');
+    await expect(this.statusAsterisk).toHaveCSS('color', 'rgb(255, 0, 0)'); 
+  }
+  async verifyProgramNameTextBox() {
+    await expect(this.programNameInput).toBeVisible();
+  }
+  async verifyDescriptionTextBox() {
+    await expect(this.descriptionInput).toBeVisible();
+  }
+  async verifyRadioButtons() {
+    await expect(this.activeRadioButton).toBeVisible();
+    await expect(this.inactiveRadioButton).toBeVisible();
+  }
+  async verifySaveCancelButtons() {
+    await expect(this.saveButton ).toBeVisible();
+    await expect(this.cancelButton ).toBeVisible();
   }
 
-  async fillAndSave(name, description, status = 'Active') {
-    await this.nameInput.fill(String(name));
-    await this.descInput.fill(String(description));
-    await this.selectStatus(status);
+  //////////////////////////ADD PROGRAM FUNCTIONAL VALIDATION//////////////////////////////////////
+  async verifyProgramDialog() {
+   // console.log('Dialog count:', await this.page.locator('p-dialog').count());
+   await this.program.click();
+   await this.addNewProgram.click();
+   await expect(this.dialog).toBeVisible();
+   await expect(this.dialog.locator('.p-dialog-title')).toHaveText('Program Details');
+  }
+
+  async clickSaveButton() {
     await this.saveButton.click();
   }
 
-  async expectMessage(message) {
-    await expect(this.page.getByText(message, { exact: false }).first()).toBeVisible();
-  }
+  async verifyMandatoryFieldValidation() {
+    // Verify Program Name is mandatory
+    await expect(this.programNameInput).toBeEmpty();
+    // Verify Name required error message
+    await expect(this.page.getByText('Program name is required')).toBeVisible();
+    // Verify neither status is selected
+    await expect(this.page.locator('#Active')).not.toBeChecked();
+    await expect(this.page.locator('#Inactive')).not.toBeChecked();
+    // Verify Status required error message
+    await expect(this.page.getByText('Status is required')).toBeVisible();
+}
+
+async clickCancelButton() {
+  await this.cancelButton.click();
+}
+async verifyProgramDetailsFormDisappears() {
+  await expect(this.dialog).toBeHidden();
+}
+async clickCloseButton() {
+  await this.closeButton.click();
+}
+async generateUniqueProgramName() {
+    const programName = `Python-${Math.random().toString(36).substring(2, 6).replace(/[0-9]/g, 'a')}`;
+    return programName;
+}
+async enterValidProgramDetails(programName) {
+    await this.programNameInput.fill(programName);
+    await this.descriptionInput.fill("Hackathon");
+    await this.selectStatus('Active');
+}
+async selectStatus(status) {
+  await this.dialog
+    .locator(`p-radiobutton:has(input[id="${status}"]) .p-radiobutton-box`)
+    .click();
+}
+async expectMessage(message) {
+  await expect(this.page.getByText(message, { exact: false }).first()).toBeVisible();
+}
+async enterNumericProgramName() {
+    await this.programNameInput.fill('program12345');
+}
+async searchProgram(programName) {
+    await this.searchBox.fill(programName);
+    await this.searchBox.press('Enter');
+}
+async verifyProgramDetails(programName) {
+    await expect(this.page.locator('table').getByText(programName, { exact: false }).first()).toBeVisible();
+}
 }

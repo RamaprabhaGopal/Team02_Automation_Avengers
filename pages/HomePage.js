@@ -16,5 +16,5 @@ export class HomePage {
     await expect(this.page).toHaveURL(
     'https://lms-frontend-hackathon-6dcccb9dd0fa.herokuapp.com/program'
     );    
-  }
+   }
 }
