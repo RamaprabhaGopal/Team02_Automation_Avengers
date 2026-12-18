@@ -99,3 +99,16 @@ Scenario: Dropdown options to select role
   Given Admin is on the browser
   When Admin enters the valid LMS app URL
   Then Admin should see "Admin", "Staff", "Student" options in dropdown
+
+
+@login @UIValidation
+Scenario: Login form is aligned to the centre of the page
+  Given Admin is on the browser
+  When Admin enters the valid LMS app URL
+  Then Admin should see login form on the centre of the page
+
+  @login @UIValidation
+Scenario: Input field label alignment
+  Given Admin is on the browser
+  When Admin enters the valid LMS app URL
+  Then Admin should see Username, Password and role labels left-aligned above their fields

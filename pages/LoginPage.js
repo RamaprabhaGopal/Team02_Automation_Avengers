@@ -23,6 +23,13 @@ export class LoginPage {
   this.passwordAsterisk = this.secondFormField.locator('.mat-placeholder-required');
 this.dropdownPlaceholder = this.roleDropdown.locator('.mat-select-placeholder, mat-label').first();
 this.dropdownOptions = this.page.locator('mat-option, option, [role="option"]');
+this.loginForm = page.locator('form, .login-container, mat-card').first();
+this.usernameLabel = page.locator('label, mat-label').filter({ hasText: /user/i }).first();
+this.passwordLabel = page.locator('label, mat-label').filter({ hasText: /password/i }).first();
+this.roleLabel = page.locator('label, mat-label').filter({ hasText: /role/i }).first();
+this.roleFormField = page.locator('mat-form-field').filter({
+  has: page.locator('mat-select, select'),
+}).first();
   }
 
   roleOption(role) {
@@ -206,4 +213,64 @@ async expectDropdownOptions(expectedOptions) {
 
   await this.page.keyboard.press('Escape');
 }
+async expectLoginFormCentered() {
+  logger.info('Checking the login form is centred on the page');
+
+  await expect(this.loginForm).toBeVisible();
+  await this.loginForm.scrollIntoViewIfNeeded();
+
+  const box = await this.loginForm.boundingBox();
+  const viewport = this.page.viewportSize();
+
+  expect(box, 'Login form has no bounding box').not.toBeNull();
+
+  const formCenterX = box.x + box.width / 2;
+  const formCenterY = box.y + box.height / 2;
+  const pageCenterX = viewport.width / 2;
+  const pageCenterY = viewport.height / 2;
+
+  logger.debug(
+    `Form center: (${formCenterX}, ${formCenterY}), page center: (${pageCenterX}, ${pageCenterY})`
+  );
+
+  expect(
+    Math.abs(formCenterX - pageCenterX),
+    'Login form is not horizontally centred'
+  ).toBeLessThanOrEqual(50);
+
+  logger.info(
+    `Vertical offset from page center: ${Math.abs(formCenterY - pageCenterY).toFixed(1)}px`
+  );
+}
+async expectLabelsLeftAligned() {
+  logger.info('Checking Username, Password and Role labels are left-aligned with their fields');
+
+  const fields = [
+    { name: 'Username', label: this.usernameLabel, field: this.username },
+    { name: 'Password', label: this.passwordLabel, field: this.password },
+    { name: 'Role', label: this.roleLabel, field: this.roleDropdown },
+  ];
+
+  const leftTolerance = 8;
+
+  for (const { name, label, field } of fields) {
+    await expect(label, `${name} label is not visible`).toBeVisible();
+    await expect(field, `${name} field is not visible`).toBeVisible();
+
+    const labelBox = await label.boundingBox();
+    const fieldBox = await field.boundingBox();
+
+    expect(labelBox, `${name} label has no bounding box`).not.toBeNull();
+    expect(fieldBox, `${name} field has no bounding box`).not.toBeNull();
+
+    const leftDiff = Math.abs(labelBox.x - fieldBox.x);
+    logger.debug(`${name} label left=${labelBox.x}, field left=${fieldBox.x}, diff=${leftDiff}`);
+
+    expect(
+      leftDiff,
+      `${name} label is not left-aligned with its field (off by ${leftDiff.toFixed(1)}px)`
+    ).toBeLessThanOrEqual(leftTolerance);
+  }
+}
+
 }

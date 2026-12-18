@@ -161,3 +161,12 @@ Then('Admin should see {string}, {string}, {string} options in dropdown', async 
   logger.info(`STEP: Admin should see ${opt1}, ${opt2}, ${opt3} options in dropdown`);
   await loginPage.expectDropdownOptions([opt1, opt2, opt3]);
 });
+Then('Admin should see login form on the centre of the page', async ({ loginPage }) => {
+  logger.info('STEP: Admin should see the login form centred on the page');
+  await loginPage.expectLoginFormCentered();
+});
+
+Then('Admin should see Username, Password and role labels left-aligned above their fields', async ({ loginPage }) => {
+  logger.info('STEP: Admin should see field labels left-aligned with their fields');
+  await loginPage.expectLabelsLeftAligned();
+});
