@@ -257,7 +257,11 @@ async createBatch(data) {
   await this.page.locator('#batchDescription')
     .fill(String(data.Description));
 
-  await this.page.locator('#Active').check();
+  //await this.page.locator('#Active').check();
+  await this.page
+  .getByRole('dialog')
+  .getByText('Active', { exact: true })
+  .click();
 
   await this.page.locator('#batchNoOfClasses')
     .fill(String(data.NumberOfClasses));
@@ -279,63 +283,7 @@ async verifyCreatedBatch(data) {
 }
 
 
-async createBatch(data) {
-  // 1. Open Batch menu
-  await this.clickBatchMenu();
 
-  // 2. Open Add New Batch dialog
-  await this.addNewBatchButton.click();
-  await expect(this.batchDetailsDialog).toBeVisible();
-
-  // 3. Enter Program Name
-  const programInput = this.page.locator(
-    'input[placeholder="Select or type a program"]'
-  );
-
-  await programInput.fill(String(data.ProgramName));
-
-  // 4. Open Program dropdown
-  await this.page.locator(
-    'button.p-autocomplete-dropdown'
-  ).click();
-
-  // 5. Select TeamTwoAvengers
-  const listId = await programInput.getAttribute('aria-controls');
-  const dropdown = this.page.locator(`#${listId}`);
-
-  await expect(dropdown).toBeVisible();
-
-  const programOption = dropdown.getByText(
-    String(data.ProgramName),
-    { exact: true }
-  );
-
-  await expect(programOption).toBeVisible();
-  await programOption.click();
-
-  // 6. Enter Batch Name
-  await this.page.locator('#batchName:visible')
-    .fill(String(data.BatchName));
-
-  // 7. Enter Description
-  await this.page.locator('#batchDescription')
-    .fill(String(data.Description));
-// Select Active status inside Add Batch dialog
-await this.page
-  .getByRole('dialog')
-  .getByText('Active', { exact: true })
-  .click();
-
-  // 9. Enter Number of Classes
-  await this.page.locator('#batchNoOfClasses')
-    .fill(String(data.NumberOfClasses));
-
-  // 10. Click Save
-  await this.page.getByRole('button', {
-    name: 'Save',
-    exact: true
-  }).click();
-}
 
 
 }
