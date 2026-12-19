@@ -77,7 +77,8 @@ export class BatchPage {
   }
 
   // TC00B05: Verify pagination
-  async verifyPagination() {
+ /* its not supperted in parallel execution
+ async verifyPagination() {
     const pagination = this.page.locator('p-paginator');
 
     await expect(pagination).toBeVisible();
@@ -85,7 +86,23 @@ export class BatchPage {
     await expect(
       pagination.locator('.p-paginator-page')
     ).toBeVisible();
-  }
+  }*/
+ // TC00B05: Verify pagination
+async verifyPagination() {
+  const pagination = this.page.locator('p-paginator');
+
+  await expect(pagination).toBeVisible();
+
+  const pageButtons = pagination.locator('.p-paginator-page');
+
+  await expect(pageButtons.first()).toBeVisible();
+
+  const pageCount = await pageButtons.count();
+
+  expect(pageCount).toBeGreaterThan(0);
+
+  console.log('Pagination page buttons:', pageCount);
+}
 
   // TC00B06 and TC00B07: Verify Edit and Delete icons
   async verifyIconInEachRow(element) {
@@ -196,22 +213,32 @@ export class BatchPage {
     await this.inspectBatchForm();
   }
 
-  // Inspect Batch form inputs
-  async inspectBatchForm() {
-    const inputs = await this.page.locator('input').evaluateAll(elements =>
-      elements.map((el, index) => ({
-        index,
-        type: el.type,
-        name: el.name,
-        id: el.id,
-        placeholder: el.placeholder,
-        ariaLabel: el.getAttribute('aria-label'),
-        outerHTML: el.outerHTML
+async inspectBatchForm() {
+  console.log(
+    'VISIBLE INPUTS:',
+    await this.page.locator('input:visible').evaluateAll(inputs =>
+      inputs.map(input => ({
+        id: input.id,
+        type: input.type,
+        value: input.value,
+        placeholder: input.placeholder,
+        readonly: input.readOnly,
+        outerHTML: input.outerHTML
       }))
-    );
+    )
+  );
 
-    console.log('BATCH FORM INPUTS:', inputs);
-  }
+  console.log(
+    'VISIBLE BUTTONS:',
+    await this.page.locator('button:visible').allTextContents()
+  );
+
+  console.log(
+    'DIALOG COUNT:',
+    await this.page.getByRole('dialog').count()
+  );
+}
+
 
   // Excel: Create Batch using Excel data
   async createBatch(data) {
@@ -347,6 +374,7 @@ await activeOption.click();
 
 async clickAddNewBatch() {
   await this.page.getByRole('menuitem', { name: 'Add New Batch' }).click();
+   await this.inspectBatchForm();
 }
 
 async verifyAddBatchUIElement(element) {
@@ -396,7 +424,199 @@ async verifyAddBatchUIElement(element) {
 }
 
 
+//18th december // Add New Batch - UI Validation
+async openAddBatchDialog() {
+  await expect(this.addNewBatchButton).toBeVisible();
+  await this.addNewBatchButton.click();
+  await expect(this.batchDetailsDialog).toBeVisible();
+}
+
+// TC00B18: Select Program and verify Batch Prefix
+async openBatchDetailsDialog() {
+  await this.clickBatchMenu();
+
+  await expect(this.addNewBatchButton).toBeVisible();
+  await this.addNewBatchButton.click();
+
+  await expect(this.page.getByRole('dialog')).toBeVisible();
+}
+
+async selectProgramAndVerifyPrefix() {
+  const programInput = this.page.getByRole('searchbox', {
+    name: 'Select or type a program'
+  });
+
+  await expect(programInput).toBeVisible();
+
+  const dropdownButton = this.page.locator(
+    'p-autocomplete button.p-autocomplete-dropdown'
+  );
+
+  await dropdownButton.click();
+
+  const options = this.page.locator(
+    '.p-autocomplete-panel:visible .p-autocomplete-item'
+  );
+
+  await expect(options.first()).toBeVisible();
+
+  const selectedProgram = (await options.first().innerText()).trim();
+
+  await options.first().click();
+
+  console.log('Selected Program:', selectedProgram);
+
+  await expect(
+    this.page.locator('#batchProg')
+  ).toHaveValue(selectedProgram);
+}
+
+async enterAlphabetsInBatchSuffix() {
+ 
+  const suffixInput = this.page.locator('#batchName:visible');
+
+  await suffixInput.fill('abc');
+}
+
+async verifySuffixValidation() {
+  // const suffixInput = this.page.locator('#batchName');
+  const suffixInput = this.page.locator('#batchName:visible');
+
+  await expect(suffixInput).toHaveAttribute(
+    'pattern',
+    '^[0-9]{0,5}$'
+  );
+
+  await expect(suffixInput).toHaveJSProperty('validity.valid', false);
+}
+
+async attemptToEditBatchPrefix() {
+  const prefixInput = this.page.locator('#batchProg');
+
+  await expect(prefixInput).toBeVisible();
+
+  const isReadOnly = await prefixInput.evaluate(
+    element => element.readOnly
+  );
+
+  expect(isReadOnly).toBe(true);
+}
+
+async verifyBatchPrefixReadOnly() {
+  await expect(
+    this.page.locator('#batchProg')
+  ).toHaveJSProperty('readOnly', true);
+}
+// TC00B21: Create Batch Using Mandatory Fields
+async createBatchUsingMandatoryFields() {
+  const dropdownButton = this.page.locator(
+    'p-autocomplete button.p-autocomplete-dropdown'
+  );
+
+  await dropdownButton.click();
+
+  const options = this.page.locator(
+    '.p-autocomplete-panel:visible .p-autocomplete-item'
+  );
+
+  await expect(options.first()).toBeVisible();
+
+  const programName = (await options.first().innerText()).trim();
+  await options.first().click();
+
+  const batchSuffix = `88${Date.now().toString().slice(-3)}`;
+
+  await this.page.locator('#batchName:visible').fill(batchSuffix);
+  await this.page.locator('#batchNoOfClasses:visible').fill('10');
+
+  // Select mandatory Status
+  //await this.page.locator('input[type="radio"]#Active').check();
+  await this.page.locator(
+  'p-radiobutton[ng-reflect-value="Active"] .p-radiobutton-box'
+).click();
+await expect(
+  this.page.locator('input[type="radio"]#Active')
+).toBeChecked();
+
+  await this.page.getByRole('button', {
+    name: 'Save',
+    exact: true
+  }).click();
+
+  console.log('Created batch:', programName + '_' + batchSuffix);
+}
+// TC00B22: Mandatory Field Validation
+async leaveMandatoryFieldBlank(field) {
+  const saveButton = this.page.getByRole('button', {
+    name: 'Save',
+    exact: true
+  });
+
+  if (field === 'Batch Name') {
+   // await this.page.locator('#batchName').fill('');
+   await this.page.locator('#batchName:visible').fill('');
+  } else if (field === 'Number of Classes') {
+    await this.page.locator('#batchNoOfClasses').fill('');
+  } else if (field === 'Program Name') {
+    // Leave program unselected
+  }
+
+  await saveButton.click();
+}
+async verifyMandatoryFieldValidation(field) {
+  if (field === 'Program Name') {
+    const programField = this.page.locator('#batchProg');
+
+    await expect(programField).toHaveClass(/ng-invalid/);
+  } else if (field === 'Batch Name') {
+    await expect(
+      this.page.locator('#batchName:visible')
+    ).toHaveJSProperty('validity.valid', false);
+  } else if (field === 'Number of Classes') {
+    await expect(
+      this.page.locator('#batchNoOfClasses:visible')
+    ).toHaveJSProperty('validity.valid', false);
+  }
+}
 
 
+
+
+// TC00B23: Enter valid data and click Cancel
+async enterValidBatchDataAndCancel() {
+  const dropdownButton = this.page.locator(
+    'p-autocomplete button.p-autocomplete-dropdown'
+  );
+
+  await dropdownButton.click();
+
+  const options = this.page.locator(
+    '.p-autocomplete-panel:visible .p-autocomplete-item'
+  );
+
+  await expect(options.first()).toBeVisible();
+  await options.first().click();
+
+  const suffix = `77${Date.now().toString().slice(-3)}`;
+
+  await this.page.locator('#batchName:visible').fill(suffix);
+  await this.page.locator('#batchNoOfClasses:visible').fill('5');
+
+  await this.page.getByRole('button', {
+    name: 'Cancel',
+    exact: true
+  }).click();
+}
+
+
+// TC00B24: Click Batch Details Close icon
+async clickBatchDialogCloseIcon() {
+  const dialog = this.page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const closeIcon = dialog.locator('.p-dialog-header-close');
+  await expect(closeIcon).toBeVisible();
+  await closeIcon.click();
+  await expect(dialog).toHaveCount(0);
+}
 
 }

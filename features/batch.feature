@@ -147,7 +147,7 @@ Feature: Batch Page Navigation
     Examples:
       | Dialog       |
       | Batch Details |
-
+#18th December
 
    #TC00B13 - TC00B17
   @Batch_Add_UI
@@ -163,3 +163,59 @@ Feature: Batch Page Navigation
       | Description           |
       | Program Name dropdown |
       | Status radio buttons  |   
+
+
+# TC00B18
+@Batch_Program_Prefix
+Scenario: Verify selected program name appears as batch prefix
+  Given Admin is on the Batch Details dialog box
+  When Admin selects a program from the Program Name dropdown
+  Then Admin should see the selected program name in the batch name prefix
+
+# TC00B19
+@Batch_Suffix_Numeric
+Scenario: Verify batch name suffix accepts only numbers
+  Given Admin is on the Batch Details dialog box
+  When Admin enters alphabets in the batch name suffix
+  Then Admin should see a suffix validation message
+
+# TC00B20
+@Batch_Prefix_Readonly
+Scenario: Verify batch name prefix cannot be edited
+  Given Admin is on the Batch Details dialog box
+  When Admin attempts to edit the batch name prefix
+  Then Admin should see the batch name prefix as read only
+
+# TC00B21
+@Batch_Mandatory_Fields
+Scenario: Create batch using only mandatory fields
+  Given Admin is on the Batch Details dialog box
+  When Admin enters valid mandatory fields and saves the batch
+  Then Admin should see a successful batch creation message
+
+# TC00B22
+@Batch_Mandatory_Validation
+Scenario Outline: Verify mandatory field validation
+  Given Admin is on the Batch Details dialog box
+  When Admin leaves the "<Field>" blank and saves the batch
+  Then Admin should see a validation message for the "<Field>"
+
+  Examples:
+    | Field             |
+    | Batch Name        |
+    | Number of Classes |
+    | Program Name      |
+
+# TC00B23
+@Batch_Cancel
+Scenario: Verify Cancel button functionality
+  Given Admin is on the Batch Details dialog box
+  When Admin enters valid batch data and clicks Cancel
+  Then Admin should see the Batch Details dialog closed
+
+# TC00B24
+@Batch_Close
+Scenario: Verify Close icon functionality
+  Given Admin is on the Batch Details dialog box
+  When Admin clicks the Close icon
+  Then Admin should see the Batch Details dialog closed

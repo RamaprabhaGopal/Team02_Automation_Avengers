@@ -138,3 +138,105 @@ Then(
     await batchPage.verifyAddBatchUIElement(element);
   }
 );
+// TC00B18: Program Name Prefix
+
+Given(
+  'Admin is on the Batch Details dialog box',
+  async ({ batchPage }) => {
+    await batchPage.openBatchDetailsDialog();
+  }
+);
+
+When(
+  'Admin selects a program from the Program Name dropdown',
+  async ({ batchPage }) => {
+    await batchPage.selectProgramAndVerifyPrefix();
+  }
+);
+
+Then(
+  'Admin should see the selected program name in the batch name prefix',
+  async ({ page }) => {
+    await expect(page.locator('#batchProg')).not.toBeEmpty();
+  }
+);
+
+// TC00B19: Batch suffix numeric validation
+When(
+  'Admin enters alphabets in the batch name suffix',
+  async ({ batchPage }) => {
+    await batchPage.enterAlphabetsInBatchSuffix();
+  }
+);
+
+Then(
+  'Admin should see a suffix validation message',
+  async ({ batchPage }) => {
+    await batchPage.verifySuffixValidation();
+  }
+);
+// TC00B20: Batch Prefix Read Only
+When(
+  'Admin attempts to edit the batch name prefix',
+  async ({ batchPage }) => {
+    await batchPage.attemptToEditBatchPrefix();
+  }
+);
+
+Then(
+  'Admin should see the batch name prefix as read only',
+  async ({ batchPage }) => {
+    await batchPage.verifyBatchPrefixReadOnly();
+  }
+);
+// TC00B21: Mandatory Fields
+When(
+  'Admin enters valid mandatory fields and saves the batch',
+  async ({ batchPage }) => {
+    await batchPage.createBatchUsingMandatoryFields();
+  }
+);
+
+Then(
+  'Admin should see a successful batch creation message',
+  async ({ page }) => {
+    // Temporary verification: check that the dialog closes after saving.
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
+);
+// TC00B22: Mandatory Field Validation
+When(
+  'Admin leaves the {string} blank and saves the batch',
+  async ({ batchPage }, field) => {
+    await batchPage.leaveMandatoryFieldBlank(field);
+  }
+);
+
+Then(
+  'Admin should see a validation message for the {string}',
+  async ({ batchPage }, field) => {
+    await batchPage.verifyMandatoryFieldValidation(field);
+  }
+);
+// TC00B23: Cancel button
+When(
+  'Admin enters valid batch data and clicks Cancel',
+  async ({ batchPage }) => {
+    await batchPage.enterValidBatchDataAndCancel();
+  }
+);
+
+Then(
+  'Admin should see the Batch Details dialog closed',
+  async ({ page }) => {
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
+);
+
+// TC00B24: Close icon
+When(
+  'Admin clicks the Close icon',
+  async ({ batchPage }) => {
+    await batchPage.clickBatchDialogCloseIcon();
+  }
+);
