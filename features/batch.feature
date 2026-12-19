@@ -219,3 +219,48 @@ Scenario: Verify Close icon functionality
   Given Admin is on the Batch Details dialog box
   When Admin clicks the Close icon
   Then Admin should see the Batch Details dialog closed
+
+#18 th december 
+
+  # TC00B25
+  @Batch_Edit_Dialog
+  Scenario: Verify Edit Batch dialog functionality
+    Given Admin is on the Batch page
+    When Admin clicks the edit icon
+    Then Admin should see the Batch Details dialog box
+
+    # TC00B26
+  @Batch_Edit_Name_Disabled
+  Scenario Outline: Verify Batch Name field is disabled
+    Given Admin has opened the Edit Batch dialog
+    When Admin checks the "<Field>" field
+    Then Admin should see the field as disabled
+
+    Examples:
+      | Field      |
+      | Batch Name |
+  # TC00B27
+  @Batch_Edit_Invalid
+  Scenario Outline: Validate editing batch with invalid data
+    Given Admin is on the Batch Details dialog box
+    When Admin updates the "<Field>" with invalid data and clicks Save
+    Then Admin should see a validation message for the "<Field>"
+
+    Examples:
+      | Field             |
+      | Description       |
+      | Number of Classes |
+
+  # TC00B28
+  @Batch_Edit_Valid
+  Scenario: Verify successful Batch update
+   Given Admin has opened the Edit Batch dialog
+    When Admin updates the batch with valid data and clicks Save
+    Then Admin should see a successful batch update message
+
+  # TC00B29
+  @Batch_Edit_Cancel
+  Scenario: Verify Cancel button functionality while editing batch
+    Given Admin is on the Batch Details dialog box
+    When Admin updates the batch with valid data and clicks Cancel
+    Then Admin should see the Batch Details dialog closed

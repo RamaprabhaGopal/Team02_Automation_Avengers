@@ -42,7 +42,20 @@ export class BatchPage {
     this.headerCheckbox = page.locator(
       'table thead input[type="checkbox"]'
     );
+// Edit Batch dialog fields
+
+// Edit Batch dialog fields
+this.editBatchDialog = page.getByRole('dialog');
+
+this.editBatchName = this.editBatchDialog.locator('#batchName:visible');
+this.editBatchDescription = this.editBatchDialog.locator('#batchDescription');
+this.editBatchNoOfClasses = this.editBatchDialog.locator('#batchNoOfClasses');
+
+this.editBatchActive = this.editBatchDialog.locator('#Active');
+this.editBatchInactive = this.editBatchDialog.locator('#Inactive');
+
   }
+
 
   async clickBatchMenu() {
     await this.batchMenu.click();
@@ -618,5 +631,118 @@ async clickBatchDialogCloseIcon() {
   await closeIcon.click();
   await expect(dialog).toHaveCount(0);
 }
+
+
+  // TC00B25: Open Edit Batch dialog
+ // Open Edit Batch dialog
+// Open Edit Batch dialog
+async openEditBatchDialog() {
+
+  // Close any previously opened menu or overlay
+  await this.page.keyboard.press('Escape');
+
+  const backdrop = this.page.locator('.cdk-overlay-backdrop');
+
+  if (await backdrop.isVisible()) {
+    await this.page.keyboard.press('Escape');
+    await expect(backdrop).toBeHidden();
+  }
+
+  // Open Batch page
+  await this.clickBatchMenu();
+
+  // Wait for Batch page
+  await expect(this.manageBatchHeading).toBeVisible();
+
+  // Find batch rows
+  const rows = this.page.locator('tr').filter({
+    has: this.page.locator('.action')
+  });
+
+  await expect(rows.first()).toBeVisible();
+
+  // Close dropdown overlay
+  await this.page.keyboard.press('Escape');
+  await expect(backdrop).toBeHidden();
+
+  // Click Edit icon
+  const editButton = rows.first().locator('.action .pi-pencil');
+
+  await expect(editButton).toBeVisible();
+  await editButton.click();
+
+  // Verify Edit dialog
+  await expect(this.editBatchDialog).toBeVisible();
+}
+  // TC00B26: Verify Batch Name is disabled
+  async verifyEditBatchNameDisabled() {
+    await expect(this.editBatchName).toBeVisible();
+    await expect(this.editBatchName).toBeDisabled();
+  }
+
+  // Verify Description field
+  async verifyEditDescriptionVisible() {
+    await expect(this.editBatchDescription).toBeVisible();
+  }
+
+  // Verify Number of Classes field
+  async verifyEditNumberOfClassesVisible() {
+    await expect(this.editBatchNoOfClasses).toBeVisible();
+  }
+
+  // Verify Status radio buttons
+  async verifyEditBatchStatus() {
+    await expect(this.editBatchActive).toBeVisible();
+    await expect(this.editBatchInactive).toBeVisible();
+  }
+
+  // Update Description
+  async updateEditBatchDescription(description) {
+    await this.editBatchDescription.fill(description);
+  }
+
+  // Update Number of Classes
+  async updateEditBatchNumberOfClasses(number) {
+    await this.editBatchNoOfClasses.fill(String(number));
+  }
+
+  // Change Status
+  async changeEditBatchStatus(status) {
+    if (!['Active', 'Inactive'].includes(status)) {
+      throw new Error(`Invalid Batch Status: ${status}`);
+    }
+
+    const radioButton = this.page.locator(
+      `p-radiobutton[ng-reflect-value="${status}"] .p-radiobutton-box`
+    );
+
+    await expect(radioButton).toBeVisible();
+    await radioButton.click();
+
+    await expect(
+      this.page.locator(`#${status}`)
+    ).toBeChecked();
+  }
+
+  // Save Edit Batch
+  async saveEditedBatch() {
+    await this.page.getByRole('button', {
+      name: 'Save',
+      exact: true
+    }).click();
+  }
+
+  // Cancel Edit Batch
+  async cancelEditedBatch() {
+    await this.page.getByRole('button', {
+      name: 'Cancel',
+      exact: true
+    }).click();
+
+    await expect(this.editBatchDialog).toHaveCount(0);
+  }
+
+
+
 
 }

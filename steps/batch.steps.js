@@ -240,3 +240,90 @@ When(
     await batchPage.clickBatchDialogCloseIcon();
   }
 );
+
+
+
+ // TC00B25: Click Edit icon
+ When(
+   'Admin clicks the edit icon',
+   async ({ batchPage }) => {
+     await batchPage.openEditBatchDialog();
+   }
+ );
+ Then(
+  'Admin should see the Batch Details dialog box',
+  async ({ batchPage }) => {
+    await expect(batchPage.editBatchDialog).toBeVisible();
+  }
+);
+
+ // TC00B26: Check Batch Name field
+ Given(
+  'Admin has opened the Edit Batch dialog',
+  async ({ batchPage }) => {
+    await batchPage.openEditBatchDialog();
+  }
+);
+ When(
+   'Admin checks the {string} field',
+   async ({ batchPage }, field) => {
+     if (field === 'Batch Name') {
+       await expect(batchPage.editBatchName).toBeVisible();
+     }
+   }
+ );
+
+ Then(
+   'Admin should see the field as disabled',
+   async ({ batchPage }) => {
+     await expect(batchPage.editBatchName).toBeDisabled();
+   }
+ );
+
+ // TC00B27: Invalid data validation
+ When(
+   'Admin updates the {string} with invalid data and clicks Save',
+   async ({ batchPage }, field) => {
+     if (field === 'Description') {
+       await batchPage.editBatchDescription.fill('123');
+     } else if (field === 'Number of Classes') {
+       await batchPage.editBatchNoOfClasses.fill('0');
+     }
+
+     await batchPage.saveEditedBatch();
+   }
+ );
+
+ // TC00B28: Valid update
+ When(
+   'Admin updates the batch with valid data and clicks Save',
+   async ({ batchPage }) => {
+     await batchPage.updateEditBatchDescription(
+       `Updated SDET ${Date.now()}`
+     );
+
+     await batchPage.updateEditBatchNumberOfClasses(25);
+
+     await batchPage.saveEditedBatch();
+   }
+ );
+
+ Then(
+   'Admin should see a successful batch update message',
+   async ({ page }) => {
+     await expect(page.getByRole('dialog')).toHaveCount(0);
+   }
+ );
+
+ // TC00B29: Cancel update
+ When(
+   'Admin updates the batch with valid data and clicks Cancel',
+   async ({ batchPage }) => {
+     await batchPage.updateEditBatchDescription(
+       `Cancel Test ${Date.now()}`
+     );
+
+     await batchPage.cancelEditedBatch();
+   }
+ );
+
