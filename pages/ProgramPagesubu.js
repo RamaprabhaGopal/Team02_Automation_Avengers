@@ -66,6 +66,116 @@ async clickProgramNameSortArrow() {
     console.log('Program Name sorted in ascending order');
 }
 
+async verifyProgramNamesDescending() {
+     const programNameSort = this.page.locator(
+        'th[psortablecolumn="programName"]'
+    );
 
+    await expect(programNameSort).toHaveAttribute(
+        'aria-sort',
+        'descending'
+    );
 
+    console.log('Program Name sorted in descending order');
+}
+async clickProgramDescriptionArrow() {
+
+    // Close any open overlay
+    const overlay = this.page.locator('.cdk-overlay-backdrop');
+
+    if (await overlay.isVisible()) {
+        await this.page.keyboard.press('Escape');
+    }
+
+    // Locate Program Description header
+    const descriptionHeader = this.page.getByRole(
+        'columnheader',
+        { name: /Program Description/i }
+    );
+
+    // Locate sorting icon inside the header
+    const sortingArrow = descriptionHeader.locator(
+        'i.p-sortable-column-icon'
+    );
+
+    // Click sorting arrow
+    await sortingArrow.click();
+  
+  }
+async verifyProgramDescriptionAscending() {
+
+    const programDescriptionSort = this.page.locator(
+        'th[psortablecolumn="programDescription"]'
+    );
+
+    await expect(programDescriptionSort).toHaveAttribute(
+        'aria-sort',
+        'ascending'
+    );
+
+    console.log('Program Description sorted in ascending order');
+}
+async verifyProgramDescriptionDescending() {
+
+    const programDescriptionSort = this.page.locator(
+        'th[psortablecolumn="programDescription"]'
+    );
+
+    await expect(programDescriptionSort).toHaveAttribute(
+        'aria-sort',
+        'descending'
+    );
+
+    console.log('Program Description sorted in descending order');
+}
+async clickProgramStatusArrow() {
+
+     // Locate overlay
+    const overlay = this.page.locator(
+        '.cdk-overlay-backdrop.cdk-overlay-backdrop-showing'
+    );
+
+    // Close overlay if visible
+    if (await overlay.isVisible()) {
+        await this.page.keyboard.press('Escape');
+    }
+
+    // Wait until overlay disappears
+    await expect(overlay).toBeHidden();
+
+    // Locate Program Status column
+    const programStatusSort = this.page.locator(
+        'th[psortablecolumn="programStatus"]'
+    );
+
+    // Click sorting header
+    await programStatusSort.click()
+
+}
+async verifyProgramStatusAscending() {
+
+    const programStatusSort = this.page.locator(
+        'th[psortablecolumn="programStatus"]'
+    );
+
+    await expect(programStatusSort).toHaveAttribute(
+        'aria-sort',
+        'ascending'
+    );
+
+    console.log('Program Status sorted in ascending order');
+}
+async verifyProgramStatusDescending() {
+
+    const programStatusSort = this.page.locator(
+        'th[psortablecolumn="programStatus"]'
+    );
+
+    await expect(programStatusSort).toHaveAttribute(
+        'aria-sort',
+        'descending'
+    );
+
+    console.log('Program Status sorted in descending order');
+}
 }
