@@ -11,6 +11,7 @@ pipeline {
     TEST_TAG = "${params.TAG ?: ''}"
     LOGIN_USERNAME = credentials('lms-login-username')
     LOGIN_PASSWORD = credentials('lms-login-password')
+    LOGIN_ROLE     = 'Admin'
   }
 
   parameters {
