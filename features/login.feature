@@ -112,3 +112,62 @@ Scenario: Input field label alignment
   Given Admin is on the browser
   When Admin enters the valid LMS app URL
   Then Admin should see Username, Password and role labels left-aligned above their fields
+
+  @login @UIValidation
+Scenario: Login button is displayed
+  Given Admin is on the browser
+  When Admin enters the valid LMS app URL
+  Then Admin should see login button
+
+  @login @UIValidation
+Scenario: User field placeholder text colour
+  Given Admin is on the browser
+  When Admin enters the valid LMS app URL
+  Then Admin should see user text in gray color
+
+ @login @UIValidation
+  Scenario: Password field placeholder text colour
+  Given Admin is on the browser
+  When Admin enters the valid LMS app URL
+  Then Admin should see password text in gray color
+ @login @FunctionalValidation
+Scenario: Login with special characters in username
+  Given Admin is on login Page
+  When Admin clicks login in button after entering special character in username
+  Then Admin should see Error message "Invalid username and password Please try again"
+@login @FunctionalValidation
+  Scenario: Login attempt with empty username
+  Given Admin is on login Page
+  When Admin has entered only the password and selected a role
+  Then Admin should see Error message "Please enter your user name"
+@login @FunctionalValidation
+  Scenario: Login attempt with empty password
+  Given Admin is on login Page
+  When Admin has entered only the username and selected a role
+  Then Admin should see Error message "Please enter your password"
+
+@login @FunctionalValidation
+  Scenario: Login attempt with wrong password
+  Given Admin is on login Page
+  When Admin clicks login in button after entering valid username , role and wrong password
+  Then Admin should see Error message "Invalid username and password Please try again"
+@login @FunctionalValidation
+  Scenario: Login attempt without selecting any role
+  Given Admin is on login Page
+  When Admin has entered a valid username and password without selecting a role
+  Then Admin should see Error message "Please select your role"
+@login @FunctionalValidation
+  Scenario: Login attempt with invalid role
+  Given Admin is on login Page
+  When Admin clicks login in button after selecting a invalid role and entering valid username ,password
+  Then Admin should see Error message "Please select correct role"
+@login @FunctionalValidation
+  Scenario: Login Attempt using Keyboard
+  Given Admin is on login Page
+  When Admin clicks login in button after entering a valid credential through keyboard
+  Then Admin should land on home page
+@login @FunctionalValidation
+  Scenario: Login Attempt using Mouse
+  Given Admin is on login Page
+  When Admin clicks login in button after entering a valid credential through mouse
+  Then Admin should land on home page
