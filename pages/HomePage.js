@@ -21,37 +21,22 @@ export class HomePage {
     );    
    }
 
-  async verifyHomePageTitle() {
-    await expect(this.page).toHaveTitle(
-      'LMS'
-    );
+  async getHomePageTitle() {
+     return await this.page.title();
   }
 
 
-  async verifyLMSTitleAlignment() {
+  async getLMSTitleAlignment() {
 
-    // Check title is visible
-    await expect(this.lmsTitle).toBeVisible();
+       const box = await this.lmsTitle.boundingBox();
 
-    // Get position of LMS title
-    const box = await this.lmsTitle.boundingBox();
-
-    expect(box).not.toBeNull();
-
-    console.log('LMS Title X:', box.x);
-    console.log('LMS Title Y:', box.y);
-
-    // Check title is near the top-left corner
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x).toBeLessThan(100);
-
-    expect(box.y).toBeGreaterThanOrEqual(0);
-    expect(box.y).toBeLessThan(100);
+    return box;
   }
 
-  async verifyNavigationBarTextSpelling() {
+  async getNavigationBarTexts() {
 
-        const navigationItems = this.page.locator(
+       
+    const navigationItems = this.page.locator(
         'button .mat-button-wrapper'
     );
 
@@ -61,97 +46,88 @@ export class HomePage {
 
     console.log('Actual Navigation Text:', actualNavigationTexts);
 
-    expect(actualNavigationTexts).toContain('Home');
-    expect(actualNavigationTexts).toContain('Program');
-    expect(actualNavigationTexts).toContain('Batch');
-    expect(actualNavigationTexts).toContain('Logout');
-
+    return actualNavigationTexts;
 
 }
-async verifyLMSTitleSpellingAndSpace() {
-
-   const expectedTitle = 'LMS - Learning Management System';
-
-    // Locate LMS title
-    const lmsTitle = this.page.getByText(
-        'LMS - Learning Management System',
-        { exact: true }
-    );
-
-    // Verify title visibility
-    await expect(lmsTitle).toBeVisible();
-
-    // Get actual title text
-    const actualTitle = await lmsTitle.textContent();
+async getLMSTitleSpellingAndSpace() {
+ // Get actual LMS title
+    const actualTitle = await this.lmsTitle.textContent();
 
     console.log('Actual LMS Title:', actualTitle);
 
-    // Verify spelling and spacing
-    expect(actualTitle.trim()).toBe(expectedTitle);
-
+    // Return actual title
+    return actualTitle;
+  
 }
 async verifyNavigationBarAlignment() {
+// Verify navigation text is visible
+    const box = await this.navigationItems.first().boundingBox();
 
-        // Verify navigation text is visible
-        await expect(this.navigationItems.first()).toBeVisible();
+    // Get browser viewport size
+    const viewport = this.page.viewportSize();
 
-        // Get navigation button position
-        const box = await this.navigationItems.first().boundingBox();
-
-        expect(box).not.toBeNull();
-
-        if (!box) {
-            throw new Error('Navigation bar position not found');
-        }
-
-        // Get browser viewport size
-        const viewport = this.page.viewportSize();
-
-        console.log('Navigation X:', box.x);
-        console.log('Navigation Y:', box.y);
-        console.log('Viewport Width:', viewport.width);
-
-        // Verify navigation is at the top
-        expect(box.y).toBeLessThan(100);
-
-        // Verify navigation is on the right side
-        expect(box.x).toBeGreaterThan(viewport.width / 2);
+    if (!box || !viewport) {
+        throw new Error('Navigation bar position or viewport not found');
     }
+
+    console.log('Navigation X:', box.x);
+    console.log('Navigation Y:', box.y);
+    console.log('Viewport Width:', viewport.width);
+
+    // Return position details
+    return {
+        x: box.x,
+        y: box.y,
+        viewportWidth: viewport.width
+    };
+     }
 
     async verifyHomeIsFirstInNavigationBar() {
-
-        // Get all navigation button texts
-        const navigationTexts =
-            (await this.navigationItems.allTextContents())
-            .map(text => text.trim());
-
-        console.log('Navigation Items:', navigationTexts);
-
-        // Verify Home is the first navigation item
-        expect(navigationTexts[0]).toBe('Home');
-    }
-    async verifyProgramIsSecondInNavigationBar() {
-
-    // Get all navigation button texts
+   // Get all navigation button texts
     const navigationTexts =
         (await this.navigationItems.allTextContents())
         .map(text => text.trim());
 
     console.log('Navigation Items:', navigationTexts);
 
-    // Verify Program is in the second position
-    expect(navigationTexts[1]).toBe('Program');
+    // Return navigation items
+    return navigationTexts;
+    }
+    async verifyProgramIsSecondInNavigationBar() {
+ // Get all navigation button texts
+    const navigationTexts =
+        (await this.navigationItems.allTextContents())
+        .map(text => text.trim());
+
+    console.log('Navigation Items:', navigationTexts);
+
+    // Return navigation items
+    return navigationTexts;
 }
 async verifyBatchIsThirdInNavigationBar() {
-       const navigationItems = this.page.locator('button[mat-button]');
 
-    await expect(navigationItems.nth(2)).toHaveText('Batch');
+    const navigationItems = this.page.locator('button[mat-button]');
+
+    // Get text of the third navigation item
+    const batchText = await navigationItems.nth(2).innerText();
+
+    console.log('Third Navigation Item:', batchText);
+
+    // Return the text
+    return batchText.trim();
 }
 
 async verifyLogoutIsFourthInNavigationBar() {
+   
     const navigationItems = this.page.locator('button[mat-button]');
 
-    await expect(navigationItems.nth(3)).toHaveText('Logout');
+    // Get text of the fourth navigation item
+    const logoutText = await navigationItems.nth(3).innerText();
+
+    console.log('Fourth Navigation Item:', logoutText);
+
+    // Return the text
+    return logoutText.trim();
 }
 
 async verifyWelcomeMessageWithUserNameAndRole() {
@@ -160,90 +136,182 @@ async verifyWelcomeMessageWithUserNameAndRole() {
 
     const email = this.page.getByText('sdet.test@gmail.com');
 
-    await expect(welcome).toBeVisible();
-    await expect(email).toBeVisible();
-}
+    // Get visibility status
+    const welcomeVisible = await welcome.isVisible();
+    const emailVisible = await email.isVisible();
+
+    // Return both values
+    return {
+        welcomeVisible,
+        emailVisible
+};}
 
 async verifyBarChartForActiveAndInactiveUsers() {
-    const barChart = this.page.locator('canvas');
+      const barChart = this.page.locator('canvas');
 
-    await expect(barChart.first()).toBeVisible();
+    // Get bar chart visibility status
+    const chartVisible = await barChart.first().isVisible();
+
+    console.log('Bar Chart Visible:', chartVisible);
+
+    // Return visibility status
+    return chartVisible;
 }
 
 async verifyUserCountCard() {
-  const userCountCard = this.page.locator('div.value[routerlink="/user"]');
+     const userCountCard = this.page.locator('div.value[routerlink="/user"]');
 
-    await expect(userCountCard).toBeVisible();
+    // Get card visibility
+    const cardVisible = await userCountCard.isVisible();
 
-    await expect(userCountCard.locator('.top')).toBeVisible();
+    // Get top section visibility
+    const topVisible = await userCountCard.locator('.top').isVisible();
 
-    await expect(userCountCard.locator('.bottom')).toHaveText('User');
+    // Get bottom section text
+    const bottomText = await userCountCard.locator('.bottom').innerText();
+
+    console.log('User Count Card Visible:', cardVisible);
+    console.log('Top Section Visible:', topVisible);
+    console.log('Bottom Text:', bottomText);
+
+    // Return all values
+    return {
+        cardVisible,
+        topVisible,
+        bottomText: bottomText.trim()
+    };
+
 }
 
 async verifyProgramCountCard() {
-
     const programCountCard = this.page.locator('div.value[routerlink="/program"]');
 
-    await expect(programCountCard).toBeVisible();
+    // Get card visibility
+    const cardVisible = await programCountCard.isVisible();
 
-    await expect(programCountCard.locator('.top')).toBeVisible();
+    // Get top section visibility
+    const topVisible = await programCountCard.locator('.top').isVisible();
 
-    await expect(programCountCard.locator('.bottom')).toHaveText('Programs');
+    // Get bottom section text
+    const bottomText = await programCountCard.locator('.bottom').innerText();
+
+    console.log('Program Count Card Visible:', cardVisible);
+    console.log('Top Section Visible:', topVisible);
+    console.log('Bottom Text:', bottomText);
+
+    // Return all values
+    return {
+        cardVisible,
+        topVisible,
+        bottomText: bottomText.trim()
+    };
+
 }
 
 async verifyStaffCountCard() {
 
 
-    const staffCountCard = this.page.locator('div.value')
-        .filter({ has: this.page.locator('.bottom', { hasText: /^Staff$/ }) });
+       const staffCountCard = this.page.locator('div.value')
+        .filter({
+            has: this.page.locator('.bottom', { hasText: /^Staff$/ })
+        });
 
-    await expect(staffCountCard).toBeVisible();
+    // Get card visibility
+    const cardVisible = await staffCountCard.isVisible();
 
-    await expect(staffCountCard.locator('.top')).toBeVisible();
+    // Get top section visibility
+    const topVisible = await staffCountCard.locator('.top').isVisible();
 
-    await expect(staffCountCard.locator('.bottom')).toHaveText('Staff');
+    // Get bottom section text
+    const bottomText = await staffCountCard.locator('.bottom').innerText();
+
+    console.log('Staff Count Card Visible:', cardVisible);
+    console.log('Top Section Visible:', topVisible);
+    console.log('Bottom Text:', bottomText);
+
+    // Return all values
+    return {
+        cardVisible,
+        topVisible,
+        bottomText: bottomText.trim()
+    };
+
 }
 
 async verifyBatchCountCard() {
 
-    const batchCountCard = this.page.locator('div.value[routerlink="/batch"]');
+        const batchCountCard = this.page.locator('div.value[routerlink="/batch"]');
 
-    await expect(batchCountCard).toBeVisible();
+    // Get card visibility
+    const cardVisible = await batchCountCard.isVisible();
 
-    await expect(batchCountCard.locator('.top')).toBeVisible();
+    // Get top section visibility
+    const topVisible = await batchCountCard.locator('.top').isVisible();
 
-    await expect(batchCountCard.locator('.bottom')).toHaveText('Batches');
+    // Get bottom section text
+    const bottomText = await batchCountCard.locator('.bottom').innerText();
+
+    console.log('Batch Count Card Visible:', cardVisible);
+    console.log('Top Section Visible:', topVisible);
+    console.log('Bottom Text:', bottomText);
+
+    // Return all values
+    return {
+        cardVisible,
+        topVisible,
+        bottomText: bottomText.trim()
+    };
 }
 
 async verifyStaffDataTable() {
 
-    const staffTable = this.page.locator('mat-table.table-container');
+      const staffTable = this.page.locator('mat-table.table-container');
 
-    await expect(staffTable).toBeVisible();
+    // Get table visibility
+    const tableVisible = await staffTable.isVisible();
 
-    await expect(staffTable.locator('mat-header-cell').nth(0)).toHaveText('#');
+    // Get column header texts
+    const header0 = await staffTable.locator('mat-header-cell').nth(0).innerText();
 
-    await expect(staffTable.locator('mat-header-cell').nth(1)).toHaveText('First Name');
+    const header1 = await staffTable.locator('mat-header-cell').nth(1).innerText();
 
-    await expect(staffTable.locator('mat-header-cell').nth(2)).toHaveText('Last Name');
+    const header2 = await staffTable.locator('mat-header-cell').nth(2).innerText();
 
-    await expect(staffTable.locator('mat-header-cell').nth(3)).toHaveText('Phone');
+    const header3 = await staffTable.locator('mat-header-cell').nth(3).innerText();
+
+    console.log('Staff Table Visible:', tableVisible);
+    console.log('Headers:', header0, header1, header2, header3);
+
+    // Return all values
+    return {
+        tableVisible,
+        header0: header0.trim(),
+        header1: header1.trim(),
+        header2: header2.trim(),
+        header3: header3.trim()
+    };
 }
 
 async verifyStaffTableHeaders() {
 
+
     const staffTable = this.page.locator('mat-table.table-container');
 
-    await expect(staffTable).toBeVisible();
+    // Get table visibility
+    const tableVisible = await staffTable.isVisible();
 
-    const headers = staffTable.locator('mat-header-cell');
+    // Get all header texts
+    const headers = await staffTable.locator('mat-header-cell').allTextContents();
 
-    await expect(headers).toHaveCount(4);
+    console.log('Staff Table Visible:', tableVisible);
+    console.log('Staff Table Headers:', headers);
 
-    await expect(headers.nth(0)).toHaveText('#');
-    await expect(headers.nth(1)).toHaveText('First Name');
-    await expect(headers.nth(2)).toHaveText('Last Name');
-    await expect(headers.nth(3)).toHaveText('Phone');
+    // Return table visibility and headers
+    return {
+        tableVisible,
+        headerCount: headers.length,
+        headers: headers.map(text => text.trim())
+    };
 }
 
 }
