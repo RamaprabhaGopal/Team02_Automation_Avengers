@@ -17,3 +17,4 @@ node_modules/
 logs/
 .features-gen/
 eng.traineddata
+.features-gen
