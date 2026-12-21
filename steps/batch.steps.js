@@ -824,3 +824,461 @@ Then(
     logger.info('Delete confirmation popup closed successfully');
   }
 );
+// 21 December - Delete Multiple Batches
+// --------------------------------------------------
+// Multiple Batch Delete
+// --------------------------------------------------
+
+When(
+  'Admin selects more than one batch using checkbox',
+  async ({ batchPage }) => {
+    logger.info('Selecting multiple batches using checkboxes');
+
+    const checkboxCount =
+      await batchPage.getBatchRowCheckboxes().count();
+
+    expect(
+      checkboxCount,
+      'At least two batch checkboxes should be available'
+    ).toBeGreaterThanOrEqual(2);
+
+    await batchPage.selectMultipleBatches();
+
+    logger.info('Multiple batches selected successfully');
+  }
+);
+
+Then(
+  'Admin should see the Multiple Delete button enabled',
+  async ({ batchPage }) => {
+    logger.info('Verifying Multiple Delete button is enabled');
+
+    const isEnabled =
+      await batchPage.getMultipleDeleteButtonEnabled();
+
+    expect(
+      isEnabled,
+      'Multiple Delete button should be enabled'
+    ).toBeTruthy();
+
+    logger.info('Multiple Delete button is enabled');
+  }
+);
+
+When(
+  'Admin clicks the Multiple Delete button',
+  async ({ batchPage }) => {
+    logger.info('Clicking Multiple Delete button');
+
+    await batchPage.clickMultipleDeleteButton();
+
+    logger.info('Multiple Delete button clicked');
+  }
+);
+
+Then(
+  'Admin should see the multiple delete confirmation form',
+  async ({ batchPage }) => {
+    logger.info('Verifying multiple delete confirmation dialog');
+
+    const isVisible =
+      await batchPage.isMultipleDeleteConfirmationVisible();
+
+    expect(
+      isVisible,
+      'Multiple delete confirmation dialog should be visible'
+    ).toBeTruthy();
+
+    logger.info('Multiple delete confirmation dialog is visible');
+  }
+);
+// --------------------------------------------------
+// Batch Pagination Tests
+// 21 December
+// --------------------------------------------------
+
+// TC00B36 - Next Page Navigation
+
+When(
+  'Admin clicks the next page option in pagination',
+  async ({ batchPage }) => {
+    logger.info('Clicking Next page button');
+
+    const currentPage = Number(
+      await batchPage.getCurrentPageNumber()
+    );
+
+    await batchPage.clickNextPage();
+
+    const expectedPage = currentPage + 1;
+    const actualPage = Number(
+      await batchPage.getCurrentPageNumber()
+    );
+
+    expect(
+      actualPage,
+      'Batch table should navigate to the next page'
+    ).toBe(expectedPage);
+
+    logger.info(`Successfully navigated to page ${actualPage}`);
+  }
+);
+
+Then(
+  'Admin should see the next page on the batch table',
+  async ({ batchPage }) => {
+    const currentPage = Number(
+      await batchPage.getCurrentPageNumber()
+    );
+
+    expect(
+      currentPage,
+      'Current page should be greater than the first page'
+    ).toBeGreaterThan(1);
+
+    logger.info(`Next page navigation verified: page ${currentPage}`);
+  }
+);
+
+// TC00B37 - Last Page Navigation
+
+Given(
+  'Admin is on the Batch page except the last page',
+  async ({ batchPage }) => {
+    logger.info('Navigating to the Batch table');
+
+    await batchPage.openBatchPageAndCloseMenu();
+
+    const lastPageButton = batchPage.getLastPageButton();
+
+    await expect(lastPageButton).toBeEnabled();
+
+    logger.info('Batch table is ready for last page navigation');
+  }
+);
+
+When(
+  'Admin clicks the last page option in pagination',
+  async ({ batchPage }) => {
+    logger.info('Clicking Last page button');
+
+    await batchPage.clickLastPage();
+
+    logger.info('Last page button clicked');
+  }
+);
+
+Then(
+  'Admin should see the last page on the batch table',
+  async ({ batchPage }) => {
+    const currentPage = Number(
+      await batchPage.getCurrentPageNumber()
+    );
+
+    const nextDisabled =
+      await batchPage.isNextPageButtonDisabled();
+
+    expect(
+      nextDisabled,
+      'Next page button should be disabled on the last page'
+    ).toBeTruthy();
+
+    expect(
+      currentPage,
+      'Current page should be a valid page number'
+    ).toBeGreaterThan(0);
+
+    logger.info(`Last page navigation verified: page ${currentPage}`);
+  }
+);
+
+// TC00B38 - Previous Page Navigation
+
+Given(
+  'Admin is on the batch table on any page except the first page',
+  async ({ batchPage }) => {
+    logger.info('Navigating to a page after the first page');
+
+    await batchPage.openBatchPageAndCloseMenu();
+
+    const nextEnabled =
+      await batchPage.isNextPageButtonEnabled();
+
+    expect(
+      nextEnabled,
+      'Next page button should be enabled to navigate forward'
+    ).toBeTruthy();
+
+    await batchPage.clickNextPage();
+
+    expect(
+      Number(await batchPage.getCurrentPageNumber()),
+      'Batch table should be on a page after the first page'
+    ).toBeGreaterThan(1);
+
+    logger.info('Batch table is on a page after the first page');
+  }
+);
+
+When(
+  'Admin clicks the previous page option in pagination',
+  async ({ batchPage }) => {
+    logger.info('Clicking Previous page button');
+
+    const currentPage = Number(
+      await batchPage.getCurrentPageNumber()
+    );
+
+    await batchPage.clickPreviousPage();
+
+    const actualPage = Number(
+      await batchPage.getCurrentPageNumber()
+    );
+
+    expect(
+      actualPage,
+      'Batch table should navigate to the previous page'
+    ).toBe(currentPage - 1);
+
+    logger.info(`Previous page navigation verified: page ${actualPage}`);
+  }
+);
+
+Then(
+  'Admin should see the previous page on the batch table',
+  async ({ batchPage }) => {
+    expect(
+      Number(await batchPage.getCurrentPageNumber()),
+      'Batch table should return to the first page'
+    ).toBe(1);
+
+    logger.info('Previous page navigation verified');
+  }
+);
+
+// TC00B39 - First Page Navigation
+
+Given(
+  'Admin is on any page except the first page of batch table',
+  async ({ batchPage }) => {
+    logger.info('Navigating away from the first page');
+
+    await batchPage.openBatchPageAndCloseMenu();
+
+    await expect(
+      batchPage.getNextPageButton()
+    ).toBeEnabled();
+
+    await batchPage.clickNextPage();
+
+    expect(
+      Number(await batchPage.getCurrentPageNumber())
+    ).toBeGreaterThan(1);
+
+    logger.info('Batch table is not on the first page');
+  }
+);
+
+When(
+  'Admin clicks the first page option in pagination',
+  async ({ batchPage }) => {
+    logger.info('Clicking First page button');
+
+    await batchPage.clickFirstPage();
+
+    logger.info('First page button clicked');
+  }
+);
+
+Then(
+  'Admin should see the very first page on the data table',
+  async ({ batchPage }) => {
+    expect(
+      Number(await batchPage.getCurrentPageNumber()),
+      'Batch table should navigate to the first page'
+    ).toBe(1);
+
+    logger.info('First page navigation verified');
+  }
+);
+
+// TC00B40 - Previous Arrow Disabled
+
+Given(
+  'Admin is on the first page of batch table',
+  async ({ batchPage }) => {
+    logger.info('Opening Batch table on the first page');
+
+    await batchPage.openBatchPageAndCloseMenu();
+
+    expect(
+      Number(await batchPage.getCurrentPageNumber()),
+      'Batch table should start on the first page'
+    ).toBe(1);
+  }
+);
+
+Then(
+  'Admin should see the Previous arrow disabled',
+  async ({ batchPage }) => {
+    const isDisabled =
+      await batchPage.isPreviousPageButtonDisabled();
+
+    expect(
+      isDisabled,
+      'Previous page arrow should be disabled on the first page'
+    ).toBeTruthy();
+
+    logger.info('Previous page arrow is disabled');
+  }
+);
+
+// TC00B41 - First Page Arrow Disabled
+
+Then(
+  'Admin should see the First page arrow disabled',
+  async ({ batchPage }) => {
+    const isDisabled =
+      await batchPage.isFirstPageButtonDisabled();
+
+    expect(
+      isDisabled,
+      'First page arrow should be disabled on the first page'
+    ).toBeTruthy();
+
+    logger.info('First page arrow is disabled');
+  }
+);
+
+// TC00B42 - Next Page Arrow Enabled
+
+Then(
+  'Admin should see the Next arrow enabled',
+  async ({ batchPage }) => {
+    const isEnabled =
+      await batchPage.isNextPageButtonEnabled();
+
+    expect(
+      isEnabled,
+      'Next page arrow should be enabled on the first page'
+    ).toBeTruthy();
+
+    logger.info('Next page arrow is enabled');
+  }
+);
+
+// TC00B43 - Last Page Arrow Enabled
+
+Then(
+  'Admin should see the Last page arrow enabled',
+  async ({ batchPage }) => {
+    const isEnabled =
+      await batchPage.isLastPageButtonEnabled();
+
+    expect(
+      isEnabled,
+      'Last page arrow should be enabled on the first page'
+    ).toBeTruthy();
+
+    logger.info('Last page arrow is enabled');
+  }
+);
+
+
+// --------------------------------------------------
+// Batch Search - Excel Driven
+// --------------------------------------------------
+
+Given(
+  'Admin loads batch search data from Excel and opens Batch page for {string}',
+  async ({ page, batchPage }, scenarioName) => {
+    logger.info(`Loading Batch search data for ${scenarioName}`);
+
+    page.batchSearchData = getRow('Batch', 'valid');
+
+    const data = page.batchSearchData;
+
+    const searchColumnMap = {
+      SearchBatchName: 'SearchBatchName',
+      SearchDescription: 'SearchDescription',
+      SearchProgram: 'SearchProgramName',
+      SearchClasses: 'SearchNumberOfClasses',
+      SearchInvalidBatch: 'SearchInvalidBatchName',
+      SearchStatus: 'SearchStatus'
+    };
+
+    const column = searchColumnMap[scenarioName];
+
+    expect(
+      column,
+      `Search column mapping should exist for ${scenarioName}`
+    ).toBeTruthy();
+
+    page.batchSearchValue = String(data[column] ?? '').trim();
+    page.batchSearchScenarioName = scenarioName;
+    page.batchSearchExpectedResult =
+      scenarioName === 'SearchInvalidBatch' ? 'NoMatch' : 'Match';
+
+    expect(
+      page.batchSearchValue,
+      `Excel search value should not be empty for ${scenarioName}`
+    ).not.toBe('');
+
+    logger.info(
+      `Search value loaded from Excel: ${page.batchSearchValue}`
+    );
+
+    await batchPage.openBatchPageAndCloseMenu();
+
+    logger.info('Batch page opened successfully');
+  }
+);
+When(
+  'Admin searches batch data using Excel',
+  async ({ page, batchPage }) => {
+    logger.info(
+      `Searching Batch table using: ${page.batchSearchValue}`
+    );
+
+    await batchPage.searchBatch(page.batchSearchValue);
+
+    logger.info('Batch search value entered successfully');
+  }
+);
+Then(
+  'Admin should see the expected batch search results',
+  async ({ page, batchPage }) => {
+    const searchValue = page.batchSearchValue;
+    const expectedResult = page.batchSearchExpectedResult;
+
+    logger.info(
+      `Verifying Batch search results for: ${searchValue}`
+    );
+
+    const rows = batchPage.getBatchTableRows();
+
+    await expect.poll(
+      async () => {
+        const rowTexts = await rows.allTextContents();
+
+        return rowTexts.some(row =>
+          row.toLowerCase().includes(searchValue.toLowerCase())
+        );
+      },
+      {
+        message: `Expected Batch table results for "${searchValue}"`,
+        timeout: 10000
+      }
+    ).toBe(expectedResult === 'Match');
+
+    if (expectedResult === 'Match') {
+      logger.info(
+        `Matching Batch records found for "${searchValue}"`
+      );
+    } else {
+      logger.info(
+        `No matching Batch records found for "${searchValue}"`
+      );
+    }
+  }
+);

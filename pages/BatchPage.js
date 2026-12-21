@@ -64,8 +64,13 @@ this.paginationButtons = page.getByRole('button').filter({
     this.searchInput = page.locator(
       'input[placeholder*="Search" i], input[aria-label*="Search" i]'
     );
+    // 21 December - Delete Multiple Batches
+
+this.rowCheckboxBoxes = this.checkboxRows.locator('.p-checkbox-box');
+this.multipleDeleteButton = page.locator('mat-card-title').getByRole('button');
   }
 
+
 async clickBatchMenu() {
   await this.batchMenu.waitFor({
     state: 'visible',
@@ -79,29 +84,7 @@ async clickBatchMenu() {
     timeout: 10000
   });
 }
-/*
-async clickBatchMenu() {
-  await this.batchMenu.waitFor({
-    state: 'visible',
-    timeout: 10000
-  });
 
-  await this.batchMenu.click();
-
-  await this.addNewBatchButton.waitFor({
-    state: 'visible',
-    timeout: 10000
-  });
-
-  // Close the Batch submenu
-  await this.page.keyboard.press('Escape');
-
-  await this.addNewBatchButton.waitFor({
-    state: 'hidden',
-    timeout: 10000
-  });
-}
-  */
 
 
   async clickAddNewBatch() {
@@ -579,6 +562,130 @@ async openBatchPageAndCloseMenu() {
     state: 'hidden',
     timeout: 10000
   });
+}
+// for Multiple Delete Batch
+
+getMultipleDeleteButton() {
+  return this.getDeleteButton();
+}
+
+getBatchRowCheckboxes() {
+  return this.checkboxRows.locator('.p-checkbox-box');
+}
+
+async selectMultipleBatches() {
+  const checkboxes = this.getBatchRowCheckboxes();
+
+  const count = await checkboxes.count();
+
+  await checkboxes.nth(0).click();
+  await checkboxes.nth(1).click();
+}
+
+async clickMultipleDeleteButton() {
+  await this.getMultipleDeleteButton().click();
+}
+
+async getMultipleDeleteButtonEnabled() {
+  return await this.getMultipleDeleteButton().isEnabled();
+}
+
+async isMultipleDeleteConfirmationVisible() {
+  return await this.getDeleteConfirmationDialog().isVisible();
+}
+// for pagination
+// --------------------------------------------------
+// Pagination
+// --------------------------------------------------
+
+getPaginationButtons() {
+  return this.paginator.locator(
+    'button, a, .p-paginator-page'
+  );
+}
+
+getFirstPageButton() {
+  return this.paginator.locator('.p-paginator-first');
+}
+
+getPreviousPageButton() {
+  return this.paginator.locator('.p-paginator-prev');
+}
+
+getNextPageButton() {
+  return this.paginator.locator('.p-paginator-next');
+}
+
+getLastPageButton() {
+  return this.paginator.locator('.p-paginator-last');
+}
+
+getActivePageButton() {
+  return this.paginator.locator(
+    '.p-paginator-page.p-highlight'
+  );
+}
+
+// --------------------------------------------------
+// Pagination Navigation Actions
+// --------------------------------------------------
+
+async clickNextPage() {
+  await this.getNextPageButton().click();
+}
+
+async clickPreviousPage() {
+  await this.getPreviousPageButton().click();
+}
+
+async clickFirstPage() {
+  await this.getFirstPageButton().click();
+}
+
+async clickLastPage() {
+  await this.getLastPageButton().click();
+}
+
+// --------------------------------------------------
+// Pagination Page Number
+// --------------------------------------------------
+
+async getCurrentPageNumber() {
+  return (
+    await this.getActivePageButton().innerText()
+  ).trim();
+}
+
+// --------------------------------------------------
+// Pagination Button Status
+// --------------------------------------------------
+
+async isFirstPageButtonDisabled() {
+  return await this.getFirstPageButton().isDisabled();
+}
+
+async isPreviousPageButtonDisabled() {
+  return await this.getPreviousPageButton().isDisabled();
+}
+
+async isNextPageButtonEnabled() {
+  return await this.getNextPageButton().isEnabled();
+}
+
+async isLastPageButtonEnabled() {
+  return await this.getLastPageButton().isEnabled();
+}
+
+async isNextPageButtonDisabled() {
+  return await this.getNextPageButton().isDisabled();
+}
+// data driven
+async getBatchColumnIndex(columnName) {
+  const headers = await this.tableHeaders.allTextContents();
+
+  return headers.findIndex(
+    header => header.trim().toLowerCase() === columnName.toLowerCase()
+  );
 }
 
 }
