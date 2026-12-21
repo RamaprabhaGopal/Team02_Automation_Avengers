@@ -285,3 +285,98 @@ Scenario: TC00B33 Close Delete Confirmation
   Given Admin is on the Batch page with navigation menu closed
   When Admin clicks the delete icon and then clicks the close icon
   Then Admin should see the confirmation alert box closed
+
+
+  # 21 December - Delete Multiple Batches
+
+  # TC00B34
+  @deleteMultipleBatch
+  Scenario: TC00B34 Verify Multiple Delete button is enabled after selecting multiple batches
+    Given Admin is on the Batch page with navigation menu closed
+    When Admin selects more than one batch using checkbox
+    Then Admin should see the Multiple Delete button enabled
+
+  # TC00B35
+  @deleteMultipleBatch
+  Scenario: TC00B35 Verify Multiple Delete Confirmation form
+    Given Admin is on the Batch page with navigation menu closed
+    When Admin selects more than one batch using checkbox
+    When Admin clicks the Multiple Delete button
+    Then Admin should see the multiple delete confirmation form
+
+
+
+  # 21 December - Batch Pagination
+
+  # TC00B36
+  @Batch_Pagination @nextPage
+  Scenario: TC00B36 Verify Next Page Navigation
+    Given Admin is on the Batch page with navigation menu closed
+    When Admin clicks the next page option in pagination
+    Then Admin should see the next page on the batch table
+
+  # TC00B37
+  @Batch_Pagination @lastPage
+  Scenario: TC00B37 Verify Last Page Navigation
+    Given Admin is on the Batch page except the last page
+    When Admin clicks the last page option in pagination
+    Then Admin should see the last page on the batch table
+
+  # TC00B38
+  @Batch_Pagination @previousPage
+  Scenario: TC00B38 Verify Previous Page Navigation
+    Given Admin is on the batch table on any page except the first page
+    When Admin clicks the previous page option in pagination
+    Then Admin should see the previous page on the batch table
+
+  # TC00B39
+  @Batch_Pagination @firstPage
+  Scenario: TC00B39 Verify First Page Navigation
+    Given Admin is on any page except the first page of batch table
+    When Admin clicks the first page option in pagination
+    Then Admin should see the very first page on the data table
+
+  # TC00B40
+  @Batch_Pagination @previousDisabled
+  Scenario: TC00B40 Verify Previous arrow disabled on first page
+    Given Admin is on the first page of batch table
+    Then Admin should see the Previous arrow disabled
+
+  # TC00B41
+  @Batch_Pagination @firstDisabled
+  Scenario: TC00B41 Verify First page arrow disabled on first page
+    Given Admin is on the first page of batch table
+    Then Admin should see the First page arrow disabled
+
+  # TC00B42
+  @Batch_Pagination @nextEnabled
+  Scenario: TC00B42 Verify Next page arrow enabled on first page
+    Given Admin is on the first page of batch table
+    Then Admin should see the Next arrow enabled
+
+  # TC00B43
+  @Batch_Pagination @lastEnabled
+  Scenario: TC00B43 Verify Last page arrow enabled on first page
+    Given Admin is on the first page of batch table
+    Then Admin should see the Last page arrow enabled
+  # 21 December - Manage Batch Search
+
+  
+# --------------------------------------------------
+# Manage Batch Search - Excel Driven
+# --------------------------------------------------
+
+@Batch_Search
+Scenario Outline: Verify Batch Search using Excel data - <ScenarioName>
+  Given Admin loads batch search data from Excel and opens Batch page for "<ScenarioName>"
+  When Admin searches batch data using Excel
+  Then Admin should see the expected batch search results
+
+Examples:
+  | ScenarioName       |
+  | SearchBatchName    |
+  | SearchDescription  |
+  | SearchProgram      |
+  | SearchClasses      |
+  | SearchInvalidBatch |
+  | SearchStatus       |
