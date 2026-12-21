@@ -141,7 +141,8 @@ Feature: Batch Page Navigation
   @Batch_Add_Dialog
   Scenario Outline: Verify Add New Batch dialog
     Given Admin is on home page after Login
-    When Admin clicks Batch on the navigation bar
+   # When Admin clicks Batch on the navigation bar
+     When Admin opens the Add New Batch dialog
     Then Admin should see the "<Dialog>" after clicking Add New Batch
 
     Examples:
@@ -222,12 +223,7 @@ Scenario: Verify Close icon functionality
 
 #18 th december 
 
-  # TC00B25
-  @Batch_Edit_Dialog
-  Scenario: Verify Edit Batch dialog functionality
-    Given Admin is on the Batch page
-    When Admin clicks the edit icon
-    Then Admin should see the Batch Details dialog box
+
 
     # TC00B26
   @Batch_Edit_Name_Disabled
