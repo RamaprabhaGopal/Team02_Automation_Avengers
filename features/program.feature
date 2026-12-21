@@ -208,7 +208,7 @@ Feature: Program
       When Admin enters the program "Numeric_Programname" in search box that does not exist
       Then There should be zero results
 
-  @Searchone
+  @Search
     Scenario: Search by partial program name
       Given Admin is on Program page
       When Admin enters the partial name of program "Valid_ProgramUpdation" in search box
@@ -282,7 +282,7 @@ Feature: Program
     When Admin searches for all deleted program names "MultipleDeleteProgram3"
     Then There should be no programs after delete "MultipleDeleteProgram3"
  
-@Sortingone
+@Sorting
 Scenario: Sorting of  Program name in Ascending order
     Given Admin is on Program page
     When Admin clicks on Arrow next to programName
