@@ -112,17 +112,12 @@ Then('Admin should see the footer as "In total there are z programs"',async ({ p
 /////////////////////////////ADD PROGRAM UI VALIDATION////////////////////////
 Given('Admin is on Program page', async ({ programPage }) => {
    const currentURL = await programPage.VerifyProgramPageOnAddProgram();
-//    expect(currentURL).toBe(
-//         'https://lms-frontend-hackathon-6dcccb9dd0fa.herokuapp.com/program'
-//    );
 });
 When('Admin clicks on "Add New Program" under the "Program" menu bar',  async ({ programPage }) => {
-    //await programPage.clickAddNewProgram();
     await programPage.addNewProgram.click();    
   }
 );
 Then('Admin should see Program Details dialog', async ({ programPage }) => {
-    //await programPage.verifyProgramDetailsDialog();  
     await expect(programPage.dialog).toBeVisible();
     await expect(programPage.dialog.locator('.p-dialog-title')).toHaveText('Program Details');
 });
@@ -210,7 +205,6 @@ When('Admin enter valid {string} for mandatory fields and Click on save button',
 );
 Then('Admin gets message Program Created Successfully', async ({ programPage }) => {
     const isVisible = await programPage.verifyMessage(Data.Expectedmessage);
-    //expect(isVisible).toBe(true);
 });
 
 //Scenario: Verify added Program is created
@@ -254,7 +248,6 @@ When('Admin clicks save button after editing the program name {string}', async (
     if (!Data) {
         throw new Error(`Test case ${scenario} not found in excel sheet`);
     } 
-    //await programPage.editProgramName(Data.Programname); 
     await programPage.programNameInput.fill(Data.Programname);
     await programPage.clickSaveButton();
 });
@@ -264,7 +257,6 @@ When('Admin clicks save button after editing the description {string}', async ({
     if (!Data) {
         throw new Error(`Test case ${scenario} not found in excel sheet`);
     }
-    //await programPage.editProgramDescription(Data.Description); 
     await programPage.descriptionInput.fill(Data.Description);
     await programPage.clickSaveButton();    
 });
@@ -274,7 +266,6 @@ When('Admin clicks save button after changing the status of the program {string}
     if (!Data) {
         throw new Error(`Test case ${scenario} not found in excel sheet`);
     }
-    //await programPage.editProgramStatus(Data.Status); 
     await programPage.selectStatus(Data.Status);
     await programPage.clickSaveButton();    
 });
@@ -289,7 +280,6 @@ When('Admin searches with newly Updated Program {string}', async ({ programPage 
         throw new Error(`Test case ${scenario} not found in excel sheet`);
     }
     const result = await programPage.findProgramBySearch(Data.Programname);
-    //expect(result.rowCount).toBe(1);
 });
 Then('Admin verifies that the details are correctly updated', async ({ programPage }) => {
     const result = await programPage.verifyProgramDetails(Data);
@@ -422,7 +412,6 @@ Then('Mulitple delete box under manage program must be enabled', async ({ progra
 // Scenario: Show mutiple delete confirmation dialog
 When('Admin clicks on the delete button on the left top of the program page', async ({ programPage }) => {
     const result = await programPage.selectMultiplePrograms();
-   // expect(result.count).toBeGreaterThan(0);
     for (const state of result.checkboxStates) {
         expect(state).toBe('true');
     }
