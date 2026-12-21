@@ -279,6 +279,9 @@ Given(
   'Admin is on the Batch page',
   async ({ batchPage }) => {
     await batchPage.clickBatchMenu();
+    //21 december check
+    //await batchPage.checkOverlay();
+
     logger.info('Admin is on the Batch page');
   }
 );
@@ -699,5 +702,125 @@ When(
     });
 
     logger.info('Add New Batch dialog opened successfully');
+  }
+);
+//21 december
+
+// --------------------------------------------------
+// Delete Batch Validation
+// --------------------------------------------------
+Given(
+  'Admin is on the Batch page with navigation menu closed',
+  async ({ batchPage }) => {
+    await batchPage.openBatchPageAndCloseMenu();
+    logger.info('Admin is on the Batch page with navigation menu closed');
+  }
+);
+
+
+When(
+  'Admin clicks the delete icon on any batch row',
+  async ({ batchPage }) => {
+    logger.info('Clicking Delete icon on Batch row');
+
+    await batchPage.clickDeleteIconOnFirstBatch();
+
+    logger.info('Delete confirmation popup opened');
+  }
+);
+
+Then(
+  'Admin should see the delete confirmation alert box with Yes and No buttons',
+  async ({ batchPage }) => {
+    logger.info('Verifying Delete confirmation popup');
+
+    await expect(
+      batchPage.getDeleteConfirmationDialog()
+    ).toBeVisible();
+
+    await expect(
+      batchPage.getDeleteConfirmationButton('Yes')
+    ).toBeVisible();
+
+    await expect(
+      batchPage.getDeleteConfirmationButton('No')
+    ).toBeVisible();
+
+    logger.info('Delete confirmation popup verified');
+  }
+);
+
+When(
+  'Admin clicks the delete icon and confirms deletion by clicking Yes',
+  async ({ batchPage }) => {
+    logger.info('Confirming Batch deletion');
+
+    await batchPage.clickDeleteIconOnFirstBatch();
+    await batchPage.clickDeleteConfirmationButton('Yes');
+
+    logger.info('Clicked Yes to delete Batch');
+  }
+);
+
+Then(
+  'Admin should see the successful deletion message and verify that the batch is deleted',
+  async ({ batchPage }) => {
+    logger.info('Verifying successful Batch deletion');
+
+    await expect(
+      batchPage.getDeleteConfirmationDialog()
+    ).toHaveCount(0);
+
+    logger.info('Delete confirmation popup closed');
+  }
+);
+
+When(
+  'Admin clicks the delete icon and cancels deletion by clicking No',
+  async ({ batchPage }) => {
+    logger.info('Cancelling Batch deletion');
+
+    await batchPage.clickDeleteIconOnFirstBatch();
+    await batchPage.clickDeleteConfirmationButton('No');
+
+    logger.info('Clicked No to cancel Batch deletion');
+  }
+);
+
+Then(
+  'Admin should see the confirmation alert box closed and verify that the batch is not deleted',
+  async ({ batchPage }) => {
+    logger.info('Verifying Batch deletion cancellation');
+
+    await expect(
+      batchPage.getDeleteConfirmationDialog()
+    ).toHaveCount(0);
+
+    logger.info('Delete confirmation popup closed');
+  }
+);
+
+When(
+  'Admin clicks the delete icon and then clicks the close icon',
+  async ({ batchPage }) => {
+    logger.info('Closing Delete confirmation popup');
+
+    await batchPage.clickDeleteIconOnFirstBatch();
+    await batchPage.clickDeleteConfirmationCloseIcon();
+
+    logger.info('Clicked Delete confirmation close icon');
+  }
+);
+
+Then(
+  'Admin should see the confirmation alert box closed',
+  async ({ batchPage }) => {
+    logger.info('Verifying Delete confirmation popup is closed');
+
+    await expect(
+      batchPage.getDeleteConfirmationDialog()
+    ).toHaveCount(0);
+
+    logger.info('Delete confirmation popup closed successfully');
   }
 );

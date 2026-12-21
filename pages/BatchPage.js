@@ -79,6 +79,30 @@ async clickBatchMenu() {
     timeout: 10000
   });
 }
+/*
+async clickBatchMenu() {
+  await this.batchMenu.waitFor({
+    state: 'visible',
+    timeout: 10000
+  });
+
+  await this.batchMenu.click();
+
+  await this.addNewBatchButton.waitFor({
+    state: 'visible',
+    timeout: 10000
+  });
+
+  // Close the Batch submenu
+  await this.page.keyboard.press('Escape');
+
+  await this.addNewBatchButton.waitFor({
+    state: 'hidden',
+    timeout: 10000
+  });
+}
+  */
+
 
   async clickAddNewBatch() {
     await this.addNewBatchButton.click();
@@ -506,6 +530,57 @@ getRowIcon(element) {
     `td:last-child button:has(${iconSelector})`
   );
 }
+//21 december
+// --------------------------------------------------
+// Delete Batch
+// --------------------------------------------------
+
+getDeleteConfirmationDialog() {
+  return this.page.locator('.p-confirm-dialog:visible');
+}
+
+getDeleteConfirmationButton(buttonName) {
+  return this.getDeleteConfirmationDialog().getByRole('button', {
+    name: buttonName,
+    exact: true
+  });
+}
+
+getDeleteConfirmationCloseIcon() {
+  return this.getDeleteConfirmationDialog()
+    .locator('.p-dialog-header-close');
+}
+
+async clickDeleteIconOnFirstBatch() {
+  const deleteIcon = this.getRowIcon('Delete').first();
+
+  await deleteIcon.waitFor({
+    state: 'visible',
+    timeout: 10000
+  });
+
+  await deleteIcon.click();
+}
+
+async clickDeleteConfirmationButton(buttonName) {
+  await this.getDeleteConfirmationButton(buttonName).click();
+}
+
+async clickDeleteConfirmationCloseIcon() {
+  await this.getDeleteConfirmationCloseIcon().click();
+}
+//for delete batch opertation
+async openBatchPageAndCloseMenu() {
+  await this.clickBatchMenu();
+
+  await this.page.keyboard.press('Escape');
+
+  await this.addNewBatchButton.waitFor({
+    state: 'hidden',
+    timeout: 10000
+  });
+}
+
 }
 
 

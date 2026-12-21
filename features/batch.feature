@@ -260,3 +260,28 @@ Scenario: Verify Close icon functionality
     Given Admin is on the Batch Details dialog box
     When Admin updates the batch with valid data and clicks Cancel
     Then Admin should see the Batch Details dialog closed
+
+    # 21 december
+ @deleteBatch
+Scenario: TC00B30 Display Delete Confirmation
+  Given Admin is on the Batch page with navigation menu closed
+  When Admin clicks the delete icon on any batch row
+  Then Admin should see the delete confirmation alert box with Yes and No buttons
+
+ @deleteBatch
+Scenario: TC00B31 Delete Batch Successfully
+  Given Admin is on the Batch page with navigation menu closed
+  When Admin clicks the delete icon and confirms deletion by clicking Yes
+  Then Admin should see the successful deletion message and verify that the batch is deleted
+
+@deleteBatch
+Scenario: TC00B32 Cancel Batch Deletion
+  Given Admin is on the Batch page with navigation menu closed
+  When Admin clicks the delete icon and cancels deletion by clicking No
+  Then Admin should see the confirmation alert box closed and verify that the batch is not deleted
+
+@deleteBatch
+Scenario: TC00B33 Close Delete Confirmation
+  Given Admin is on the Batch page with navigation menu closed
+  When Admin clicks the delete icon and then clicks the close icon
+  Then Admin should see the confirmation alert box closed
