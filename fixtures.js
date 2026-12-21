@@ -4,7 +4,7 @@ import { HomePage } from './pages/HomePage.js';
 import { ProgramPage } from './pages/ProgramPage.js';
 import { ProgramPage1 } from './pages/ProgramPagesubu.js';
 import { BatchPage } from './pages/BatchPage.js';
-import { ProgramPage1 } from './pages/ProgramPagesubu.js';
+
 
 export const test = base.extend({
   loginPage: async ({ page }, use) => use(new LoginPage(page)),
