@@ -18,6 +18,8 @@ export class ProgramPage1 extends ProgramPage {
     this.tableRows = page.locator('table tbody tr');
     this.pageBefore = null;
     this.firstPageRows = null;
+  
+this.confirmDialog = page.locator('.p-confirm-dialog:visible');
   }
 
   // ===== MOVE THE METHODS BELOW INTO ProgramPage AT FINAL MERGE =====
@@ -93,4 +95,35 @@ export class ProgramPage1 extends ProgramPage {
   async clickPreviousPage() { await this.dismissOverlay(); await this.prevPageButton.click(); }
   async clickFirstPage()    { await this.dismissOverlay(); await this.firstPageButton.click(); }
   async clickLastPage()     { await this.dismissOverlay(); await this.lastPageButton.click(); }
+
+  // ---------- chaining : helper methods ----------
+async openAddProgramDialog() {
+  await this.program.click();
+  await this.addNewProgram.click();
+  await this.dialog.waitFor({ state: 'visible' });
+}
+
+async enterProgramDetails(name, description, status = 'Active') {
+  await this.programNameInput.fill(name);
+  await this.descriptionInput.fill(description);
+  await this.selectStatus(status);
+}
+
+getProgramRow(name) {
+  return this.tableRows.filter({ hasText: name });
+}
+
+async deleteProgramByName(name) {
+  await this.searchProgram(name);
+  const row = this.getProgramRow(name).first();
+  await row.waitFor({ state: 'visible' });
+  await row.locator('#deleteProgram').click();
+  await this.confirmDialog.waitFor({ state: 'visible' });
+}
+
+async clickConfirmButton(buttonName) {
+  await this.confirmDialog
+    .getByRole('button', { name: buttonName, exact: true })
+    .click();
+}
 }
