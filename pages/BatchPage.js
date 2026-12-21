@@ -1,294 +1,587 @@
 
-import { expect } from '@playwright/test';
-
 export class BatchPage {
   constructor(page) {
     this.page = page;
 
     // Batch navigation
-    this.batchMenu = page.getByRole('button', {
-      name: 'Batch',
-      exact: true
-    });
+    this.batchMenu = page.getByRole('button', {name: 'Batch',exact: true});
+    this.manageBatchHeading = page.getByText('Manage Batch', {exact: true});
+    this.addNewBatchButton = page.getByRole('menuitem', {name: 'Add New Batch',exact: true});
+    // Batch dialog
+    this.batchDetailsDialog = page.getByRole('dialog');
+    // Batch form fields
+    this.programInput = page.getByRole('searchbox', { name: 'Select or type a program'});
+    this.dropdownButton = page.locator('p-autocomplete button.p-autocomplete-dropdown');
+    this.autocompletePanel = page.locator('.p-autocomplete-panel:visible');
+    this.programOptions = this.autocompletePanel.locator('.p-autocomplete-item' );
+    this.batchNameInput = page.locator('#batchName:visible');
+    this.batchPrefixInput = page.locator('#batchProg');
+    this.batchDescriptionInput = page.locator('#batchDescription');
+    this.batchNoOfClassesInput = page.locator('#batchNoOfClasses');
 
-    // Manage Batch page
-    this.manageBatchHeading = page.getByText('Manage Batch', {
-      exact: true
-    });
-    
-    // Add New Batch
-    this.addNewBatchButton = page.getByRole('menuitem', {
-      name: 'Add New Batch',
-      exact: true
-    });
-
-    this.batchDetailsDialog = page.getByText('Batch Details', {
-      exact: true
-    });
+    // Buttons
+    this.saveButton = page.getByRole('button', {name: 'Save',exact: true });
+    this.cancelButton = page.getByRole('button', { name: 'Cancel',exact: true });
+    this.dialogCloseIcon = page.locator('[role="dialog"] .p-dialog-header-close');
 
     // Batch table
     this.tableHeaders = page.locator('table thead th');
-    //this.tableRows = page.locator('table tbody tr');
-    this.tableRows = page.locator('tr.ng-star-inserted').filter({
-  has: page.locator('button .pi-pencil')
+    this.tableRows = page.getByRole('row').filter({ has: page.locator('.pi-pencil')});
+    this.actionRows = page.getByRole('row').filter({has: page.locator('button')});
+    this.checkboxRows = page.locator('table tbody tr');
+    this.headerCheckbox = page.locator('table thead .p-checkbox-box');
+  
+  // Pagination
+this.paginationText = page.getByText(
+  /^Showing \d+ to \d+ of \d+ entries$/
+);
+
+this.paginationButtons = page.getByRole('button').filter({
+  hasText: /^[1-9]\d*$/
 });
 
-    // Pagination
-    this.pagination = page.locator(
-      '.pagination, .dataTables_paginate, nav[aria-label*="pagination" i], [class*="pagination"]'
+    this.paginator = page.locator('p-paginator');
+
+    // Edit Batch fields
+    this.editBatchDialog = page.getByRole('dialog');
+
+    this.editBatchName = this.editBatchDialog.locator(
+      '#batchName:visible'
     );
 
-    // Header checkbox
-    this.headerCheckbox = page.locator(
-      'table thead input[type="checkbox"]'
+    this.editBatchDescription = this.editBatchDialog.locator(
+      '#batchDescription'
+    );
+
+    this.editBatchNoOfClasses = this.editBatchDialog.locator(
+      '#batchNoOfClasses'
+    );
+
+    this.editBatchActive = this.editBatchDialog.locator('#Active');
+    this.editBatchInactive = this.editBatchDialog.locator('#Inactive');
+
+    // Search
+    this.searchInput = page.locator(
+      'input[placeholder*="Search" i], input[aria-label*="Search" i]'
     );
   }
 
-
-  async clickBatchMenu() {
-    await this.batchMenu.click();
-  }
-
-  async verifyManageBatchPage() {
-    await expect(this.manageBatchHeading).toBeVisible();
-    await expect(this.page).toHaveURL(/\/batch$/);
-  }
-
-  async verifyAddNewBatch(submenuName) {
-    await expect(
-      this.page.getByText(submenuName, { exact: true })
-    ).toBeVisible();
-  }
-
-  // TC00B03: Verify heading
-  async verifyElementOnBatchPage(element) {
-    await expect(
-      this.page.getByText(element, { exact: true })
-    ).toBeVisible();
-  }
-
-  
-// TC00B04: Verify disabled Delete icon
-async verifyDisabledDeleteIcon() {
-  const deleteButton = this.page
-    .locator('mat-card-title')
-    .getByRole('button');
-
-  await expect(deleteButton).toBeVisible();
-  await expect(deleteButton).toBeDisabled();
-}
-
-  // TC00B05: Verify pagination
-async verifyPagination() {
-  const pagination = this.page.locator('p-paginator');
-
-  await expect(pagination).toBeVisible();
-
-  await expect(
-    pagination.locator('.p-paginator-page')
-  ).toBeVisible();
-}
-
- 
-// TC00B06 and TC00B07: Verify Edit and Delete icons in each row
-async verifyIconInEachRow(element) {
-  const rows = this.page.locator('tr').filter({
-    has: this.page.locator('.action')
+async clickBatchMenu() {
+  await this.batchMenu.waitFor({
+    state: 'visible',
+    timeout: 10000
   });
 
-  await expect(rows.first()).toBeVisible();
+  await this.batchMenu.click();
 
-  const rowCount = await rows.count();
-  expect(rowCount).toBeGreaterThan(0);
-
-  const iconSelector =
-    element === 'Edit'
-      ? '.action .pi-pencil'
-      : '.action .pi-trash';
-
-  for (let i = 0; i < rowCount; i++) {
-    await expect(
-      rows.nth(i).locator(iconSelector)
-    ).toBeVisible();
-  }
+  await this.addNewBatchButton.waitFor({
+    state: 'visible',
+    timeout: 10000
+  });
 }
+/*
+async clickBatchMenu() {
+  await this.batchMenu.waitFor({
+    state: 'visible',
+    timeout: 10000
+  });
 
+  await this.batchMenu.click();
 
-  // TC00B08: Verify checkbox in each row
+  await this.addNewBatchButton.waitFor({
+    state: 'visible',
+    timeout: 10000
+  });
 
-async verifyCheckboxInEachRow() {
-  const rows = this.page.locator('table tr');
-  const rowCount = await rows.count();
+  // Close the Batch submenu
+  await this.page.keyboard.press('Escape');
 
-  expect(rowCount).toBeGreaterThan(0);
-
-  let checkboxCount = 0;
-
-  for (let i = 0; i < rowCount; i++) {
-    const checkbox = rows.nth(i).locator(
-      '.p-checkbox'
-    );
-
-    if (await checkbox.count() > 0) {
-      await expect(checkbox.first()).toBeVisible();
-      checkboxCount++;
-    }
-  }
-
-  expect(checkboxCount).toBeGreaterThan(0);
+  await this.addNewBatchButton.waitFor({
+    state: 'hidden',
+    timeout: 10000
+  });
 }
- 
+  */
 
-  // TC00B09: Verify datatable headers
-  async verifyTableHeader(header) {
-    await expect(
-      this.tableHeaders.filter({ hasText: header })
-    ).toBeVisible();
+
+  async clickAddNewBatch() {
+    await this.addNewBatchButton.click();
   }
 
-  async verifyAllTableHeaders() {
-    const expectedHeaders = [
-      'Batch Name',
-      'Batch Description',
-      'Batch Status',
-      'No Of Classes',
-      'Program Name',
-      'Edit / Delete'
-    ];
+  async openBatchDetailsDialog() {
+    await this.clickBatchMenu();
 
-    for (const header of expectedHeaders) {
-      await this.verifyTableHeader(header);
-    }
-  }
-
-  // TC00B10: Verify header checkbox
- 
-
-async verifyHeaderCheckbox() {
-  const visibleCheckbox = this.page.locator(
-    'thead .p-checkbox-box[role="checkbox"]'
-  );
-
-  await expect(visibleCheckbox.first()).toBeVisible();
-}
-
-  // TC00B11: Verify sort icon next to headers
-  async verifySortIcon(header) {
-    const headerCell = this.tableHeaders.filter({
-      hasText: header
+    await this.addNewBatchButton.waitFor({
+      state: 'visible'
     });
 
-    await expect(headerCell).toBeVisible();
+    await this.clickAddNewBatch();
 
-    const sortIcon = headerCell.locator(
-      'svg, i, [class*="sort" i], [aria-label*="sort" i]'
-    );
-
-    await expect(sortIcon.first()).toBeVisible();
+    await this.batchDetailsDialog.waitFor({
+      state: 'visible'
+    });
   }
 
-   // TC00B12: Click Add New Batch and verify dialog
-  async clickAddNewBatchAndVerifyDialog() {
-    await expect(this.addNewBatchButton).toBeVisible();
-
-    await this.addNewBatchButton.click();
-
-    await expect(this.batchDetailsDialog).toBeVisible();
+  async getBatchPageUrl() {
+    return this.page.url();
   }
-async verifyAddNewBatchDialog(dialog) {
 
-  await expect(this.addNewBatchButton).toBeVisible();
-
-  await this.addNewBatchButton.click();
-
-  await expect(
-    this.batchDetailsDialog
-  ).toBeVisible();
-// excell
-await this.inspectBatchForm();
-
-}
-//excel 
-async inspectBatchForm() {
-  const inputs = await this.page.locator('input').evaluateAll(elements =>
-    elements.map((el, index) => ({
-      index,
-      type: el.type,
-      name: el.name,
-      id: el.id,
-      placeholder: el.placeholder,
-      ariaLabel: el.getAttribute('aria-label'),
-      outerHTML: el.outerHTML
-    }))
-  );
-
-  console.log('BATCH FORM INPUTS:', inputs);
-}
-
-async createBatch(data) {
-  // Open Batch menu
-  await this.clickBatchMenu();
-
-  // Open Add New Batch dialog
-  await expect(this.addNewBatchButton).toBeVisible();
-  await this.addNewBatchButton.click();
-  await expect(this.batchDetailsDialog).toBeVisible();
-
-  // Select Program
-  const programInput = this.page.locator(
-    'input[placeholder="Select or type a program"]'
-  );
-
-  await programInput.fill(String(data.ProgramName));
-
-  // Select matching program option
-  const programOption = this.page.getByRole('option', {
-    name: String(data.ProgramName),
-    exact: true
-  });
-
-  await expect(programOption).toBeVisible();
-  await programOption.click();
-
-  // Enter Batch details
-  await this.page.locator('#batchName:visible')
-    .fill(String(data.BatchName));
-
-  await this.page.locator('#batchDescription')
-    .fill(String(data.Description));
-
-  //await this.page.locator('#Active').check();
-  await this.page
-  .getByRole('dialog')
-  .getByText('Active', { exact: true })
-  .click();
-
-  await this.page.locator('#batchNoOfClasses')
-    .fill(String(data.NumberOfClasses));
-
-  // Save
-  await this.page.getByRole('button', {
-    name: 'Save',
-    exact: true
-  }).click();
-}
-async verifyCreatedBatch(data) {
-  const batchRow = this.page.locator('table tbody tr')
-    .filter({ hasText: String(data.BatchName) });
-
-  await expect(batchRow).toBeVisible();
-  await expect(batchRow).toContainText(String(data.Description));
-  await expect(batchRow).toContainText(String(data.ProgramName));
-  await expect(batchRow).toContainText(String(data.NumberOfClasses));
-}
-
-
-
-
-
-}
   
 
+  getSubmenu(submenuName) {
+    return this.page.getByText(submenuName, {
+      exact: true
+    });
+  }
+
+  getBatchHeading(element) {
+    return this.page.getByText(element, {
+      exact: true
+    });
+  }
+
+  getDeleteButton() {
+    return this.page.locator('mat-card-title').getByRole('button');
+  }
+
+  getTableHeader(header) {
+    return this.tableHeaders.filter({
+      hasText: header
+    });
+  }
+
+  getSortIcon(header) {
+    return this.getTableHeader(header).locator(
+      'svg, i, [class*="sort" i], [aria-label*="sort" i]'
+    );
+  }
+
+  getRowIcon(element) {
+    const selector = element === 'Edit'
+      ? '.pi-pencil'
+      : '.pi-trash';
+
+    return this.actionRows.locator(selector);
+  }
+
+  getRowCheckboxes() {
+    return this.checkboxRows.locator('input[type="checkbox"]');
+  }
+
+  getPaginationButtons() {
+    return this.pagination.locator(
+      'button, a, .p-paginator-page'
+    );
+  }
+
+  getBatchTableRows() {
+    return this.page.locator('table tbody tr');
+  }
+
+  getBatchRow(batchName) {
+    return this.getBatchTableRows().filter({
+      hasText: String(batchName)
+    });
+  }
+
+  // --------------------------------------------------
+  // Add Batch UI elements
+  // --------------------------------------------------
+
+  getAddBatchUIElement(element) {
+    switch (element) {
+      case 'Batch Name':
+        return this.page.getByText('Batch Name', {
+          exact: true
+        });
+
+      case 'Number of Classes':
+        return this.batchNoOfClassesInput;
+
+      case 'Description':
+        return this.batchDescriptionInput;
+
+      case 'Program Name dropdown':
+        return this.page.locator(
+          'input[placeholder="Select or type a program"]'
+        );
+
+      case 'Status radio buttons':
+        return this.page.locator('.radio').filter({
+          hasText: 'Active'
+        });
+
+      default:
+        throw new Error(`Unknown Batch UI element: ${element}`);
+    }
+  }
+
+  getInactiveRadioButton() {
+    return this.page.locator('.radio').filter({
+      hasText: 'Inactive'
+    });
+  }
+
+async createBatch(data) {
+
+  await this.clickBatchMenu();
+
+  await this.addNewBatchButton.waitFor({
+    state: 'visible'
+  });
+
+  await this.clickAddNewBatch();
+
+  await this.batchDetailsDialog.waitFor({
+    state: 'visible'
+  });
+
+  // Select Program
+  await this.programInput.waitFor({
+    state: 'visible'
+  });
+
+  await this.programInput.fill(String(data.ProgramName));
+
+  await this.dropdownButton.click();
+
+  await this.autocompletePanel.waitFor({
+    state: 'visible'
+  });
+
+  const matchingProgram = this.programOptions.filter({
+    hasText: String(data.ProgramName)
+  });
+
+  const programCount = await matchingProgram.count();
+
+  if (programCount === 0) {
+    throw new Error(
+      `Program "${data.ProgramName}" was not found in the dropdown.`
+    );
+  }
+
+  await matchingProgram.first().click();
+
+  // Enter Batch Name suffix
+  const batchNumber = String(data.BatchName).split('_').pop();
+
+  await this.batchNameInput.fill(batchNumber);
+
+  // Enter Description
+  await this.batchDescriptionInput.fill(
+    String(data.Description)
+  );
+
+  // Enter Number of Classes
+  await this.batchNoOfClassesInput.fill(
+    String(data.NumberOfClasses)
+  );
+
+  // Select Active status
+  await this.batchDetailsDialog
+    .locator('p-radiobutton:has(input#Active) .p-radiobutton-box')
+    .click();
+
+  // Save Batch
+  await this.saveButton.click();
+}
+
+async getCreatedBatchRows() {
+  await this.page.locator('table tbody').waitFor({
+    state: 'visible'
+  });
+
+  await this.page.waitForTimeout(2000);
+
+  return await this.getBatchTableRows().allTextContents();
+}
+
+  
+
+  async selectProgramAndVerifyPrefix() {
+    await this.dropdownButton.click();
+
+    await this.autocompletePanel.waitFor({
+      state: 'visible'
+    });
+
+    await this.programOptions.first().waitFor({
+      state: 'visible'
+    });
+
+    const selectedProgram = (
+      await this.programOptions.first().innerText()
+    ).trim();
+
+    await this.programOptions.first().click();
+
+    return selectedProgram;
+  }
+
+  async getBatchPrefix() {
+    return await this.batchPrefixInput.inputValue();
+  }
+
+  
+
+  async enterAlphabetsInBatchSuffix() {
+    await this.batchNameInput.fill('abc');
+  }
+
+  async getBatchSuffixValidity() {
+    return await this.batchNameInput.evaluate(
+      element => element.validity.valid
+    );
+  }
+
+  async getBatchSuffixPattern() {
+    return await this.batchNameInput.getAttribute('pattern');
+  }
+
+
+  async attemptToEditBatchPrefix() {
+    await this.batchPrefixInput.click();
+
+    await this.page.keyboard.press('Control+A');
+    await this.page.keyboard.type('TEST');
+  }
+
+  async getBatchPrefixReadOnly() {
+    return await this.batchPrefixInput.evaluate(
+      element => element.readOnly
+    );
+  }
+
+
+  async createBatchUsingMandatoryFields() {
+    await this.dropdownButton.click();
+
+    await this.autocompletePanel.waitFor({
+      state: 'visible'
+    });
+
+    await this.programOptions.first().waitFor({
+      state: 'visible'
+    });
+
+    const programName = (
+      await this.programOptions.first().innerText()
+    ).trim();
+
+    await this.programOptions.first().click();
+
+    const suffix = `88${Date.now().toString().slice(-3)}`;
+
+    await this.batchNameInput.fill(suffix);
+
+    await this.batchNoOfClassesInput.fill('10');
+
+    await this.page.locator(
+      'p-radiobutton[ng-reflect-value="Active"] .p-radiobutton-box'
+    ).click();
+
+    await this.saveButton.click();
+
+    return `${programName}_${suffix}`;
+  }
+
+  
+
+  async leaveMandatoryFieldBlank(field) {
+    if (field === 'Batch Name') {
+      await this.batchNameInput.fill('');
+    } else if (field === 'Number of Classes') {
+      await this.batchNoOfClassesInput.fill('');
+    } else if (field === 'Program Name') {
+      // Keep Program Name unselected.
+    } else {
+      throw new Error(`Unknown mandatory field: ${field}`);
+    }
+
+    await this.saveButton.click();
+  }
+
+  async getMandatoryFieldValidity(field) {
+    if (field === 'Batch Name') {
+      return await this.batchNameInput.evaluate(
+        element => element.validity.valid
+      );
+    }
+
+    if (field === 'Number of Classes') {
+      return await this.batchNoOfClassesInput.evaluate(
+        element => element.validity.valid
+      );
+    }
+
+    if (field === 'Program Name') {
+      return await this.batchPrefixInput.getAttribute('class');
+    }
+
+        if (field === 'Description') {
+      return await this.batchDescriptionInput.evaluate(
+        element => element.validity.valid
+      );
+    }
+    throw new Error(`Unknown mandatory field: ${field}`);
+  }
+
+  
+
+  async enterValidBatchDataAndCancel() {
+    await this.dropdownButton.click();
+
+    await this.autocompletePanel.waitFor({
+      state: 'visible'
+    });
+
+    await this.programOptions.first().click();
+
+    const suffix = `77${Date.now().toString().slice(-3)}`;
+
+    await this.batchNameInput.fill(suffix);
+
+    await this.batchNoOfClassesInput.fill('5');
+
+    await this.cancelButton.click();
+  }
+
+  async clickBatchDialogCloseIcon() {
+    await this.dialogCloseIcon.click();
+  }
+
+  
+
+  async openEditBatchDialog() {
+    await this.page.keyboard.press('Escape');
+
+   // await this.clickBatchMenu();
+
+    await this.manageBatchHeading.waitFor({
+      state: 'visible'
+    });
+
+    await this.actionRows.first().waitFor({
+      state: 'visible'
+    });
+
+   await this.getRowIcon('Edit').first().click();
+    await this.editBatchDialog.waitFor({
+      state: 'visible'
+    });
+  }
+
+  getEditBatchField(field) {
+    switch (field) {
+      case 'Batch Name':
+        return this.editBatchName;
+
+      case 'Description':
+        return this.editBatchDescription;
+
+      case 'Number of Classes':
+        return this.editBatchNoOfClasses;
+
+      default:
+        throw new Error(`Unknown Edit Batch field: ${field}`);
+    }
+  }
+
+  async updateEditBatchDescription(description) {
+    await this.editBatchDescription.fill(description);
+  }
+
+  async updateEditBatchNumberOfClasses(number) {
+    await this.editBatchNoOfClasses.fill(String(number));
+  }
+
+  async changeEditBatchStatus(status) {
+    if (!['Active', 'Inactive'].includes(status)) {
+      throw new Error(`Invalid Batch Status: ${status}`);
+    }
+
+    await this.page.locator(
+      `p-radiobutton[ng-reflect-value="${status}"] .p-radiobutton-box`
+    ).click();
+  }
+
+  async saveEditedBatch() {
+    await this.saveButton.click();
+  }
+
+  async cancelEditedBatch() {
+    await this.cancelButton.click();
+  }
+
+  
+
+  async searchBatch(searchText) {
+    await this.searchInput.fill(searchText);
+  }
+  async searchBatch(searchText) {
+    await this.searchInput.fill(searchText);
+  }
+getRowIcon(element) {
+  const iconSelector =
+    element === 'Edit' ? '.pi-pencil' : '.pi-trash';
+
+  return this.actionRows.locator(
+    `td:last-child button:has(${iconSelector})`
+  );
+}
+//21 december
+// --------------------------------------------------
+// Delete Batch
+// --------------------------------------------------
+
+getDeleteConfirmationDialog() {
+  return this.page.locator('.p-confirm-dialog:visible');
+}
+
+getDeleteConfirmationButton(buttonName) {
+  return this.getDeleteConfirmationDialog().getByRole('button', {
+    name: buttonName,
+    exact: true
+  });
+}
+
+getDeleteConfirmationCloseIcon() {
+  return this.getDeleteConfirmationDialog()
+    .locator('.p-dialog-header-close');
+}
+
+async clickDeleteIconOnFirstBatch() {
+  const deleteIcon = this.getRowIcon('Delete').first();
+
+  await deleteIcon.waitFor({
+    state: 'visible',
+    timeout: 10000
+  });
+
+  await deleteIcon.click();
+}
+
+async clickDeleteConfirmationButton(buttonName) {
+  await this.getDeleteConfirmationButton(buttonName).click();
+}
+
+async clickDeleteConfirmationCloseIcon() {
+  await this.getDeleteConfirmationCloseIcon().click();
+}
+//for delete batch opertation
+async openBatchPageAndCloseMenu() {
+  await this.clickBatchMenu();
+
+  await this.page.keyboard.press('Escape');
+
+  await this.addNewBatchButton.waitFor({
+    state: 'hidden',
+    timeout: 10000
+  });
+}
+
+}
 
 
 

@@ -1,4 +1,4 @@
-import { chromium } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 import fs from 'fs';
 import 'dotenv/config';
 import { LoginPage } from './pages/LoginPage.js';
@@ -10,7 +10,7 @@ export default async function globalSetup() {
 
   await loginPage.open();
   await loginPage.loginAsValidUser();
-  await loginPage.expectLoggedIn();
+  await expect(loginPage.welcomeText).toBeVisible();
 
   const session = await page.evaluate(() => JSON.stringify(sessionStorage));
   fs.mkdirSync('.auth', { recursive: true });
