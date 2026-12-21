@@ -464,45 +464,170 @@ Then('Admin can see Programs are still selected and not deleted', async ({ progr
 });
 
 
+//////////////////////////////SORTING AND PAGINATION//////////////////////
 
-
-
-
-
-
-
-
-
-
-
-//////////////////////////////SUBULAKSHMI SORTING//////////////////////
-
-//Scenario: Program page navigation
-
-When('Admin clicks on Arrow next to programName', async ({programPage }) => {
-  // Step: When Admin clicks on Arrow next to programName
-  // From: features/programsubu.feature:9:5
+// ---------------- Program Name ----------------
+When('Admin clicks on Arrow next to programName', async ({ programPage }) => {
   await programPage.navigateToProgramPage();
   await programPage.clickProgramNameSortArrow();
-
-});
-Then('Admin should  See the Program Name is sorted in Ascending order', async ({programPage}) => {
-// Step: Then Admin should  See the Program Name is sorted in Ascending order
-// From: features/programsubu.feature:10:5
-await programPage.verifyProgramNameAscendingOrder();
-
 });
 
+Then('Admin should  See the Program Name is sorted in Ascending order', async ({ programPage }) => {
+  await expect(programPage.programNameHeader).toHaveAttribute('aria-sort', 'ascending');
+});
 
+Given('Admin is in program page where Program names are sorted in ascending order', async ({ programPage }) => {
+  await programPage.VerifyProgramPageOnAddProgram();
+});
 
+Then('Admin should See the Program Name is sorted in Descending order', async ({ programPage }) => {
+  await programPage.clickProgramNameSortArrow();
+  await expect(programPage.programNameHeader).toHaveAttribute('aria-sort', 'descending');
+});
 
+// ---------------- Program Description ----------------
+When('Admin clicks on Arrow next to ProgramDescription', async ({ programPage }) => {
+  await programPage.clickProgramDescriptionArrow();
+});
 
+Then('Admin should See the program Description is sorted in Ascending order', async ({ programPage }) => {
+  await expect(programPage.programDescriptionHeader).toHaveAttribute('aria-sort', 'ascending');
+});
 
+Given('Admin is in program page where Program description are sorted in ascending order', async ({ programPage }) => {
+  await programPage.VerifyProgramPageOnAddProgram();
+});
 
+When('Admin clicks on Arrow next to ProgramDescription for descending order', async ({ programPage }) => {
+  await programPage.clickProgramDescriptionArrow(2);
+});
 
+Then('Admin should See the program Description is sorted in Descending order', async ({ programPage }) => {
+  await expect(programPage.programDescriptionHeader).toHaveAttribute('aria-sort', 'descending');
+});
 
+// ---------------- Program Status ----------------
+When('Admin clicks on Arrow next to Program status', async ({ programPage }) => {
+  await programPage.clickProgramStatusArrow();
+});
 
+Then('Admin should see the Program status sorted in Ascending order', async ({ programPage }) => {
+  await expect(programPage.programStatusHeader).toHaveAttribute('aria-sort', 'ascending');
+});
 
+Given('Admin is in program page where Program status are sorted in ascending order', async ({ programPage }) => {
+  await programPage.VerifyProgramPageOnAddProgram();
+});
 
+When('Admin clicks on Arrow next to Program status for descending order', async ({ programPage }) => {
+  await programPage.clickProgramStatusArrow(2);
+});
 
+Then('Admin should see the Program status sorted in Descending order', async ({ programPage }) => {
+  await expect(programPage.programStatusHeader).toHaveAttribute('aria-sort', 'descending');
+});
 
+// ---------------- Next page ----------------
+Given('Admin is on Program page with multiple program records', async ({ programPage }) => {
+  await programPage.VerifyProgramPageOnAddProgram();
+  await programPage.captureStateOnMultiPageTable();
+});
+
+When('Admin clicks the next page option in the pagination control', async ({ programPage }) => {
+  await programPage.clickNextPage();
+});
+
+Then('Admin should navigate to the next page and see the next set of program records', async ({ programPage }) => {
+  const before = programPage.pageBefore;
+  await expect(programPage.activePageNumber).toHaveText(String(before.pageNumber + 1));
+  await expect.poll(async () => (await programPage.getPaginationRange()).start)
+    .toBe(before.range.end + 1);
+  const afterRows = await programPage.getRowTexts();
+  expect(afterRows.length).toBeGreaterThan(0);
+  expect(afterRows).not.toEqual(before.rows);
+});
+
+// ---------------- Last page ----------------
+Given('Admin is on any page except the last page of Program table', async ({ programPage }) => {
+  await programPage.VerifyProgramPageOnAddProgram();
+  await programPage.captureStateOnMultiPageTable();
+});
+
+When('Admin clicks the last page option in the pagination control', async ({ programPage }) => {
+  await programPage.clickLastPage();
+});
+
+Then('Admin should see the last page record on the table', async ({ programPage }) => {
+  const before = programPage.pageBefore;
+  const pageSize = before.range.end - before.range.start + 1;
+  const total = before.range.total;
+  const lastPageNumber = Math.ceil(total / pageSize);
+  const expectedStart = (lastPageNumber - 1) * pageSize + 1;
+
+  await expect(programPage.activePageNumber).toHaveText(String(lastPageNumber));
+  await expect.poll(async () => (await programPage.getPaginationRange()).start).toBe(expectedStart);
+
+  const after = await programPage.getPaginationRange();
+  expect(after.end).toBe(total);
+
+  const rows = await programPage.getRowTexts();
+  expect(rows.length).toBe(total - expectedStart + 1);
+  expect(rows).not.toEqual(before.rows);
+
+  await expect(programPage.nextPageButton).toBeDisabled();
+  await expect(programPage.lastPageButton).toBeDisabled();
+});
+
+// ---------------- Previous page ----------------
+Given('Admin is on the Program table on any page except the first page', async ({ programPage }) => {
+  await programPage.VerifyProgramPageOnAddProgram();
+  await programPage.goToSecondPage();
+});
+
+When('Admin clicks the previous page option in the pagination control', async ({ programPage }) => {
+  await programPage.clickPreviousPage();
+});
+
+Then('Admin should see the previous page record on the table', async ({ programPage }) => {
+  const before = programPage.pageBefore;
+  const pageSize = before.range.end - before.range.start + 1;
+
+  await expect(programPage.activePageNumber).toHaveText(String(before.pageNumber - 1));
+  await expect.poll(async () => (await programPage.getPaginationRange()).start)
+    .toBe(before.range.start - pageSize);
+
+  const after = await programPage.getPaginationRange();
+  expect(after.end).toBe(before.range.start - 1);
+
+  const rows = await programPage.getRowTexts();
+  expect(rows.length).toBe(pageSize);
+  expect(rows).not.toEqual(before.rows);
+});
+
+// ---------------- First page ----------------
+Given('Admin is on any page except the first page of Program table', async ({ programPage }) => {
+  await programPage.VerifyProgramPageOnAddProgram();
+  await programPage.goToSecondPage();
+});
+
+When('Admin clicks the first page option in the pagination control', async ({ programPage }) => {
+  await programPage.clickFirstPage();
+});
+
+Then('Admin should see the very first page record on the table', async ({ programPage }) => {
+  const before = programPage.pageBefore;
+  const pageSize = before.range.end - before.range.start + 1;
+
+  await expect(programPage.activePageNumber).toHaveText('1');
+  await expect.poll(async () => (await programPage.getPaginationRange()).start).toBe(1);
+
+  const after = await programPage.getPaginationRange();
+  expect(after.end).toBe(pageSize);
+
+  const rows = await programPage.getRowTexts();
+  expect(rows).not.toEqual(before.rows);
+  expect(rows).toEqual(programPage.firstPageRows);
+
+  await expect(programPage.prevPageButton).toBeDisabled();
+  await expect(programPage.firstPageButton).toBeDisabled();
+});

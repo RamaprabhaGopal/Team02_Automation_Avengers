@@ -292,6 +292,66 @@ test.describe('Program', () => {
     await Then('There should be no programs after delete "MultipleDeleteProgram3"', null, { programPage }); 
   });
 
+  test('Sorting of  Program name in Ascending order', { tag: ['@program', '@Sortingone'] }, async ({ Given, When, Then, programPage }) => { 
+    await Given('Admin is on Program page', null, { programPage }); 
+    await When('Admin clicks on Arrow next to programName', null, { programPage }); 
+    await Then('Admin should  See the Program Name is sorted in Ascending order', null, { programPage }); 
+  });
+
+  test('Sorting of  Program name in Descending order', { tag: ['@program', '@Sorting'] }, async ({ Given, When, Then, programPage }) => { 
+    await Given('Admin is in program page where Program names are sorted in ascending order', null, { programPage }); 
+    await When('Admin clicks on Arrow next to programName', null, { programPage }); 
+    await Then('Admin should See the Program Name is sorted in Descending order', null, { programPage }); 
+  });
+
+  test('Sorting of  Program Description in Ascending order', { tag: ['@program', '@Sorting'] }, async ({ Given, When, Then, programPage }) => { 
+    await Given('Admin is on Program page', null, { programPage }); 
+    await When('Admin clicks on Arrow next to ProgramDescription', null, { programPage }); 
+    await Then('Admin should See the program Description is sorted in Ascending order', null, { programPage }); 
+  });
+
+  test('Sorting of  Program Description in Descending order', { tag: ['@program', '@Sorting'] }, async ({ Given, When, Then, programPage }) => { 
+    await Given('Admin is in program page where Program description are sorted in ascending order', null, { programPage }); 
+    await When('Admin clicks on Arrow next to ProgramDescription for descending order', null, { programPage }); 
+    await Then('Admin should See the program Description is sorted in Descending order', null, { programPage }); 
+  });
+
+  test('Sorting of program status in Ascending order', { tag: ['@program', '@Sorting'] }, async ({ Given, When, Then, programPage }) => { 
+    await Given('Admin is on Program page', null, { programPage }); 
+    await When('Admin clicks on Arrow next to Program status', null, { programPage }); 
+    await Then('Admin should see the Program status sorted in Ascending order', null, { programPage }); 
+  });
+
+  test('Sorting of Program status in Descending order', { tag: ['@program', '@Sorting'] }, async ({ Given, When, Then, programPage }) => { 
+    await Given('Admin is in program page where Program status are sorted in ascending order', null, { programPage }); 
+    await When('Admin clicks on Arrow next to Program status for descending order', null, { programPage }); 
+    await Then('Admin should see the Program status sorted in Descending order', null, { programPage }); 
+  });
+
+  test('Next Page Navigation', { tag: ['@program', '@Pagination'] }, async ({ Given, When, Then, programPage }) => { 
+    await Given('Admin is on Program page with multiple program records', null, { programPage }); 
+    await When('Admin clicks the next page option in the pagination control', null, { programPage }); 
+    await Then('Admin should navigate to the next page and see the next set of program records', null, { programPage }); 
+  });
+
+  test('Last Page Navigation', { tag: ['@program', '@Pagination'] }, async ({ Given, When, Then, programPage }) => { 
+    await Given('Admin is on any page except the last page of Program table', null, { programPage }); 
+    await When('Admin clicks the last page option in the pagination control', null, { programPage }); 
+    await Then('Admin should see the last page record on the table', null, { programPage }); 
+  });
+
+  test('Previous Page Navigation', { tag: ['@program', '@Pagination'] }, async ({ Given, When, Then, programPage }) => { 
+    await Given('Admin is on the Program table on any page except the first page', null, { programPage }); 
+    await When('Admin clicks the previous page option in the pagination control', null, { programPage }); 
+    await Then('Admin should see the previous page record on the table', null, { programPage }); 
+  });
+
+  test('First Page Navigation', { tag: ['@program', '@Pagination'] }, async ({ Given, When, Then, programPage }) => { 
+    await Given('Admin is on any page except the first page of Program table', null, { programPage }); 
+    await When('Admin clicks the first page option in the pagination control', null, { programPage }); 
+    await Then('Admin should see the very first page record on the table', null, { programPage }); 
+  });
+
 });
 
 // == technical section ==
@@ -350,4 +410,14 @@ const bddFileData = [ // bdd-data-start
   {"pwTestLine":277,"pickleLine":268,"tags":["@program","@MultipleDeleteProgram"],"steps":[{"pwStepLine":7,"gherkinStepLine":5,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":278,"gherkinStepLine":269,"keywordType":"Context","textWithKeyword":"Given Admin is on Multiple delete Confirmation form \"MultipleDeleteProgram2\"","stepMatchArguments":[{"group":{"start":46,"value":"\"MultipleDeleteProgram2\"","children":[{"start":47,"value":"MultipleDeleteProgram2","children":[{}]},{"children":[{}]}]},"parameterTypeName":"string"}]},{"pwStepLine":279,"gherkinStepLine":270,"keywordType":"Action","textWithKeyword":"When Admin Click on \"X\" button","stepMatchArguments":[]},{"pwStepLine":280,"gherkinStepLine":271,"keywordType":"Outcome","textWithKeyword":"Then Admin can see Confirmation form disappears","stepMatchArguments":[]}]},
   {"pwTestLine":283,"pickleLine":274,"tags":["@program","@MultipleDeleteProgram"],"steps":[{"pwStepLine":7,"gherkinStepLine":5,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":284,"gherkinStepLine":275,"keywordType":"Context","textWithKeyword":"Given Admin is on Multiple delete Confirmation form \"MultipleDeleteProgram3\"","stepMatchArguments":[{"group":{"start":46,"value":"\"MultipleDeleteProgram3\"","children":[{"start":47,"value":"MultipleDeleteProgram3","children":[{}]},{"children":[{}]}]},"parameterTypeName":"string"}]},{"pwStepLine":285,"gherkinStepLine":276,"keywordType":"Action","textWithKeyword":"When Admin clicks on \"Yes\" button","stepMatchArguments":[]},{"pwStepLine":286,"gherkinStepLine":277,"keywordType":"Outcome","textWithKeyword":"Then Admin gets message \"Programs deleted\"","stepMatchArguments":[{"group":{"start":19,"value":"\"Programs deleted\"","children":[{"start":20,"value":"Programs deleted","children":[{}]},{"children":[{}]}]},"parameterTypeName":"string"}]}]},
   {"pwTestLine":289,"pickleLine":280,"tags":["@program","@MultipleDeleteProgram"],"steps":[{"pwStepLine":7,"gherkinStepLine":5,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":290,"gherkinStepLine":281,"keywordType":"Context","textWithKeyword":"Given Admin is on Program page","stepMatchArguments":[]},{"pwStepLine":291,"gherkinStepLine":282,"keywordType":"Action","textWithKeyword":"When Admin searches for all deleted program names \"MultipleDeleteProgram3\"","stepMatchArguments":[{"group":{"start":45,"value":"\"MultipleDeleteProgram3\"","children":[{"start":46,"value":"MultipleDeleteProgram3","children":[{}]},{"children":[{}]}]},"parameterTypeName":"string"}]},{"pwStepLine":292,"gherkinStepLine":283,"keywordType":"Outcome","textWithKeyword":"Then There should be no programs after delete \"MultipleDeleteProgram3\"","stepMatchArguments":[{"group":{"start":41,"value":"\"MultipleDeleteProgram3\"","children":[{"start":42,"value":"MultipleDeleteProgram3","children":[{}]},{"children":[{}]}]},"parameterTypeName":"string"}]}]},
+  {"pwTestLine":295,"pickleLine":286,"tags":["@program","@Sortingone"],"steps":[{"pwStepLine":7,"gherkinStepLine":5,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":296,"gherkinStepLine":287,"keywordType":"Context","textWithKeyword":"Given Admin is on Program page","stepMatchArguments":[]},{"pwStepLine":297,"gherkinStepLine":288,"keywordType":"Action","textWithKeyword":"When Admin clicks on Arrow next to programName","stepMatchArguments":[]},{"pwStepLine":298,"gherkinStepLine":289,"keywordType":"Outcome","textWithKeyword":"Then Admin should  See the Program Name is sorted in Ascending order","stepMatchArguments":[]}]},
+  {"pwTestLine":301,"pickleLine":291,"tags":["@program","@Sorting"],"steps":[{"pwStepLine":7,"gherkinStepLine":5,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":302,"gherkinStepLine":292,"keywordType":"Context","textWithKeyword":"Given Admin is in program page where Program names are sorted in ascending order","stepMatchArguments":[]},{"pwStepLine":303,"gherkinStepLine":293,"keywordType":"Action","textWithKeyword":"When Admin clicks on Arrow next to programName","stepMatchArguments":[]},{"pwStepLine":304,"gherkinStepLine":294,"keywordType":"Outcome","textWithKeyword":"Then Admin should See the Program Name is sorted in Descending order","stepMatchArguments":[]}]},
+  {"pwTestLine":307,"pickleLine":296,"tags":["@program","@Sorting"],"steps":[{"pwStepLine":7,"gherkinStepLine":5,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":308,"gherkinStepLine":297,"keywordType":"Context","textWithKeyword":"Given Admin is on Program page","stepMatchArguments":[]},{"pwStepLine":309,"gherkinStepLine":298,"keywordType":"Action","textWithKeyword":"When Admin clicks on Arrow next to ProgramDescription","stepMatchArguments":[]},{"pwStepLine":310,"gherkinStepLine":299,"keywordType":"Outcome","textWithKeyword":"Then Admin should See the program Description is sorted in Ascending order","stepMatchArguments":[]}]},
+  {"pwTestLine":313,"pickleLine":301,"tags":["@program","@Sorting"],"steps":[{"pwStepLine":7,"gherkinStepLine":5,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":314,"gherkinStepLine":302,"keywordType":"Context","textWithKeyword":"Given Admin is in program page where Program description are sorted in ascending order","stepMatchArguments":[]},{"pwStepLine":315,"gherkinStepLine":303,"keywordType":"Action","textWithKeyword":"When Admin clicks on Arrow next to ProgramDescription for descending order","stepMatchArguments":[]},{"pwStepLine":316,"gherkinStepLine":304,"keywordType":"Outcome","textWithKeyword":"Then Admin should See the program Description is sorted in Descending order","stepMatchArguments":[]}]},
+  {"pwTestLine":319,"pickleLine":306,"tags":["@program","@Sorting"],"steps":[{"pwStepLine":7,"gherkinStepLine":5,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":320,"gherkinStepLine":307,"keywordType":"Context","textWithKeyword":"Given Admin is on Program page","stepMatchArguments":[]},{"pwStepLine":321,"gherkinStepLine":308,"keywordType":"Action","textWithKeyword":"When Admin clicks on Arrow next to Program status","stepMatchArguments":[]},{"pwStepLine":322,"gherkinStepLine":309,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the Program status sorted in Ascending order","stepMatchArguments":[]}]},
+  {"pwTestLine":325,"pickleLine":311,"tags":["@program","@Sorting"],"steps":[{"pwStepLine":7,"gherkinStepLine":5,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":326,"gherkinStepLine":312,"keywordType":"Context","textWithKeyword":"Given Admin is in program page where Program status are sorted in ascending order","stepMatchArguments":[]},{"pwStepLine":327,"gherkinStepLine":313,"keywordType":"Action","textWithKeyword":"When Admin clicks on Arrow next to Program status for descending order","stepMatchArguments":[]},{"pwStepLine":328,"gherkinStepLine":314,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the Program status sorted in Descending order","stepMatchArguments":[]}]},
+  {"pwTestLine":331,"pickleLine":317,"tags":["@program","@Pagination"],"steps":[{"pwStepLine":7,"gherkinStepLine":5,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":332,"gherkinStepLine":318,"keywordType":"Context","textWithKeyword":"Given Admin is on Program page with multiple program records","stepMatchArguments":[]},{"pwStepLine":333,"gherkinStepLine":319,"keywordType":"Action","textWithKeyword":"When Admin clicks the next page option in the pagination control","stepMatchArguments":[]},{"pwStepLine":334,"gherkinStepLine":320,"keywordType":"Outcome","textWithKeyword":"Then Admin should navigate to the next page and see the next set of program records","stepMatchArguments":[]}]},
+  {"pwTestLine":337,"pickleLine":323,"tags":["@program","@Pagination"],"steps":[{"pwStepLine":7,"gherkinStepLine":5,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":338,"gherkinStepLine":324,"keywordType":"Context","textWithKeyword":"Given Admin is on any page except the last page of Program table","stepMatchArguments":[]},{"pwStepLine":339,"gherkinStepLine":325,"keywordType":"Action","textWithKeyword":"When Admin clicks the last page option in the pagination control","stepMatchArguments":[]},{"pwStepLine":340,"gherkinStepLine":326,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the last page record on the table","stepMatchArguments":[]}]},
+  {"pwTestLine":343,"pickleLine":328,"tags":["@program","@Pagination"],"steps":[{"pwStepLine":7,"gherkinStepLine":5,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":344,"gherkinStepLine":329,"keywordType":"Context","textWithKeyword":"Given Admin is on the Program table on any page except the first page","stepMatchArguments":[]},{"pwStepLine":345,"gherkinStepLine":330,"keywordType":"Action","textWithKeyword":"When Admin clicks the previous page option in the pagination control","stepMatchArguments":[]},{"pwStepLine":346,"gherkinStepLine":331,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the previous page record on the table","stepMatchArguments":[]}]},
+  {"pwTestLine":349,"pickleLine":333,"tags":["@program","@Pagination"],"steps":[{"pwStepLine":7,"gherkinStepLine":5,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":350,"gherkinStepLine":334,"keywordType":"Context","textWithKeyword":"Given Admin is on any page except the first page of Program table","stepMatchArguments":[]},{"pwStepLine":351,"gherkinStepLine":335,"keywordType":"Action","textWithKeyword":"When Admin clicks the first page option in the pagination control","stepMatchArguments":[]},{"pwStepLine":352,"gherkinStepLine":336,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the very first page record on the table","stepMatchArguments":[]}]},
 ]; // bdd-data-end
