@@ -43,8 +43,6 @@ export class ProgramPage {
     this.closeConfirmationButton = page.locator('.p-dialog-header-close');
     this.programCheckboxes = this.page.locator('table tbody tr div[role="checkbox"].p-checkbox-box');
     this.multipleDeleteButton = this.page.locator('div.box button.p-button-danger:has(.pi-trash)');
-    //this.firstPageButton = this.page.locator('button.p-paginator-first');
-    //this.nextPageButton = this.page.locator('button.p-paginator-next');
     /////////// sorting and pagination
     this.overlayBackdrop = page.locator('.cdk-overlay-backdrop.cdk-overlay-backdrop-showing');
     this.nextPageButton  = page.locator('.p-paginator-next');
@@ -390,8 +388,6 @@ async verifyProgramsStillSelected() {
     return programStates;
 }
 
-
-// ===== MOVE THE METHODS BELOW INTO ProgramPage AT FINAL MERGE =====
 
   async navigateToProgramPage() {
     await this.page.goto('/program');
