@@ -1,262 +1,357 @@
-//import { Given, When, Then } from '../fixtures.js';
-//import { getRow } from '../utils/excel-util.js';
-//import { getRole } from '../utils/credentials.js';
-//import { HomePage } from '../pages/HomePage.js';
-
-//let expectedError;
-//Then('Admin should see LMS -Learning management system as title', async ({}) => {
-//   await HomePage.verifyLMSTitle();
-//}
 
 import { Given, When, Then } from '../fixtures.js';
 import { expect } from '@playwright/test';
 import { HomePage } from '../pages/HomePage.js';
-
+import {logger} from '../utils/logger.js';
  
 Then('Admin should see LMS -Learning management system as title', async ({ homePage }) => {
-  //  console.log("Current URL:", page.url());
-  // console.log("Actual Page Title:", await page.title());
-  //await expect(page).toHaveTitle('LMS - Learning Management System');
-  // await expect(page).toHaveTitle('LMS');
-  //const homePage = new HomePage(page);
 
-
+          logger.info('Verifying Home Page Title');
         const actualTitle = await homePage.getHomePageTitle();
 
         expect(actualTitle).toBe('LMS');
+            logger.info(`Actual Page Title: ${actualTitle}`);
+            logger.info('Expected Page Title: LMS');
 
 });
 Then ('LMS title should be on the top left corner of page', async ({homePage}) => {
-  //const homePage = new HomePage(page);
-        // Check title visibility
+
+     
         await expect(homePage.lmsTitle).toBeVisible();
 
-        // Get LMS title position from POM
         const box = await homePage.getLMSTitleAlignment();
 
-        // Verify bounding box exists
+       
         expect(box).not.toBeNull();
 
-        // Print coordinates
-        console.log('LMS Title X:', box.x);
-        console.log('LMS Title Y:', box.y);
+    
+    logger.info(`LMS Title X Coordinate: ${box.x}`);
+    logger.info(`LMS Title Y Coordinate: ${box.y}`);
 
-        // Verify horizontal position
+       
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x).toBeLessThan(100);
 
-        // Verify vertical position
+    logger.info('LMS title horizontal alignment verified successfully');
         expect(box.y).toBeGreaterThanOrEqual(0);
         expect(box.y).toBeLessThan(100);
+    logger.info('LMS title vertical alignment verified successfully');
 
+    logger.info('LMS title alignment test passed');
   
 });
 Then ('Admin should see correct spelling in navigation bar text', async ({homePage}) => {
- //const homePage = new HomePage(page);
-
-  
-        // Get navigation texts from POM
+        logger.info('Verifying navigation bar text spelling');
         const actualNavigationTexts =
             await homePage.getNavigationBarTexts();
-
-        // Verify navigation bar spelling
         expect(actualNavigationTexts).toContain('Home');
         expect(actualNavigationTexts).toContain('Program');
         expect(actualNavigationTexts).toContain('Batch');
         expect(actualNavigationTexts).toContain('Logout');
 });
 Then('Admin should see correct spelling and space in LMS title', async ({homePage}) => {
-  //const homePage = new HomePage(page);
-
- 
-        // Expected title
+  
+        logger.info('LMS title is visible');
         const expectedTitle = 'LMS - Learning Management System';
-
-        // Verify LMS title is visible
-        await expect(homePage.lmsTitle).toBeVisible();
-
-        // Get actual title from POM
+       await expect(homePage.lmsTitle).toBeVisible();
         const actualTitle =
-            await homePage.getLMSTitleSpellingAndSpace();
-
-        // Verify spelling and spacing
-        expect(actualTitle).not.toBeNull();
+         await homePage.getLMSTitleSpellingAndSpace();
+         expect(actualTitle).not.toBeNull();
         expect(actualTitle.trim()).toBe(expectedTitle);
+        logger.info('LMS title spelling and spacing verified successfully');
 });
 Then('Admin should see the navigation bar text on the top right side', async ({homePage}) => {
-  //const homePage = new HomePage(page);
-
-  
-
-    const position = await homePage.verifyNavigationBarAlignment();
-
-    // Verify navigation is at the top
-    expect(position.y).toBeLessThan(100);
-
-    // Verify navigation is on the right side
-    expect(position.x).toBeGreaterThan(position.viewportWidth / 2);
+      logger.info('Starting navigation bar alignment verification');
+      const position = await homePage.verifyNavigationBarAlignment();
+      expect(position.y).toBeLessThan(100);
+     expect(position.x).toBeGreaterThan(position.viewportWidth / 2);
+    logger.info('Navigation bar alignment verification completed successfully');
  
 });
 Then('Admin should see home in the 1st place', async ({homePage}) => {
-  //const homePage = new HomePage(page);
-  const navigationTexts =
-        await homePage.verifyHomeIsFirstInNavigationBar();
-
-    // Verify Home is the first navigation item
-    expect(navigationTexts[0]).toBe('Home');
+     logger.info('Verifying Home is first in navigation bar');
+      const navigationTexts =
+      await homePage.verifyHomeIsFirstInNavigationBar();
+      logger.info(`Navigation items: ${navigationTexts.join(', ')}`);
+      logger.info(`Expected: Home | Actual: ${navigationTexts[0]}`);
+       expect(navigationTexts[0]).toBe('Home');
 });
 Then('Admin should see Program in the 2nd place', async({homePage}) => {
-    // console.log('Page object:', this.page);    
-   // const homePage = new HomePage(page); 
-  
-    const navigationTexts =
+        logger.info('Verifying Program is in the second position of navigation bar');
+      const navigationTexts =
         await homePage.verifyProgramIsSecondInNavigationBar();
-
-    // Verify Program is in the second position
-    expect(navigationTexts[1]).toBe('Program');    
+      expect(navigationTexts[1]).toBe('Program'); 
+    logger.info('PASS: Program is displayed in the second position');   
 });
 
 Then('Admin should see batch in the  3rd place', async ({homePage}) => {
-  // Step: Then Admin should see batch in the  3rd place
-  // From: features/homepage.feature:32:5
 
-   
+    logger.info('Verifying Batch is in the third position of navigation bar');
 
     const batchText = await homePage.verifyBatchIsThirdInNavigationBar();
 
-    // Verify Batch is in the third position
-    expect(batchText).toBe('Batch');
+    logger.info(`Expected: Batch | Actual: ${batchText}`);
+
+    try {
+        expect(batchText).toBe('Batch');
+
+        logger.info('PASS: Batch is displayed in the third position');
+
+    } catch (error) {
+        logger.error(`FAIL: Expected Batch but found ${batchText}`);
+        throw error;
+    }
 });
 
 Then('Admin should see logout in the 4th place', async ({homePage}) => {
+ 
+       logger.info('Verifying Logout is in the fourth position of navigation bar');
+
     const logoutText = await homePage.verifyLogoutIsFourthInNavigationBar();
 
-    // Verify Logout is in the fourth position
-    expect(logoutText).toBe('Logout');
+    logger.info(`Expected: Logout | Actual: ${logoutText}`);
+
+    try {
+        expect(logoutText).toBe('Logout');
+
+        logger.info('PASS: Logout is displayed in the fourth position');
+
+    } catch (error) {
+        logger.error(`FAIL: Expected Logout but found ${logoutText}`);
+        throw error;
+    }
 });
 
 Then('Admin should see welcome message with user name and role', async ({homePage}) => {
-  // Step: Then Admin should see welcome message with user name and role
-  // From: features/homepage.feature:38:6
+
   
-   const result = await homePage.verifyWelcomeMessageWithUserNameAndRole();
+   logger.info('Verifying welcome message with user name and role');
 
-    // Verify Welcome message is visible
-    expect(result.welcomeVisible).toBe(true);
+    const result = await homePage.verifyWelcomeMessageWithUserNameAndRole();
 
-    // Verify email is visible
-    expect(result.emailVisible).toBe(true);
+    logger.info(`Welcome message visible: ${result.welcomeVisible}`);
+    logger.info(`User email visible: ${result.emailVisible}`);
+
+    try {
+        expect(result.welcomeVisible).toBe(true);
+
+        logger.info('PASS: Welcome message is visible');
+
+        expect(result.emailVisible).toBe(true);
+
+        logger.info('PASS: User email is visible');
+
+    } catch (error) {
+        logger.error(`FAIL: Welcome message verification failed: ${error.message}`);
+        throw error;
+    }
+
 });
 
 Then('Admin should see bar chart for Active and inactive user', async ({homePage}) => {
-  // Step: Then Admin should see bar chart for Active and inactive user
-  // From: features/homepage.feature:41:6
- 
+
+    logger.info('Verifying bar chart for Active and Inactive users');
+
     const chartVisible = await homePage.verifyBarChartForActiveAndInactiveUsers();
 
-    // Verify bar chart is visible
-    expect(chartVisible).toBe(true);
+    logger.info(`Expected: true | Actual: ${chartVisible}`);
+
+    try {
+        expect(chartVisible).toBe(true);
+
+        logger.info('PASS: Active and Inactive Users bar chart is visible');
+
+    } catch (error) {
+        logger.error(`FAIL: Active and Inactive Users bar chart verification failed: ${error.message}`);
+        throw error;
+    }
 });
 
 Then('{string}', async ({homePage}, arg) => {
-  // Step: Then "Admin should see user count Note : count includes Active and inactive "
-  // From: features/homepage.feature:44:7
-  
+ 
+    logger.info('Verifying User Count Card on homepage');
 
     const result = await homePage.verifyUserCountCard();
 
-    // Verify User Count Card is visible
-    expect(result.cardVisible).toBe(true);
+    logger.info(`User Count Card visible: ${result.cardVisible}`);
+    logger.info(`Top count visible: ${result.topVisible}`);
+    logger.info(`Expected bottom text: User | Actual: ${result.bottomText}`);
 
-    // Verify top section is visible
-    expect(result.topVisible).toBe(true);
+    try {
+        expect(result.cardVisible).toBe(true);
 
-    // Verify bottom section displays User
-    expect(result.bottomText).toBe('User');
+        logger.info('PASS: User Count Card is visible');
+
+        expect(result.topVisible).toBe(true);
+
+        logger.info('PASS: User count is displayed at the top');
+
+        expect(result.bottomText).toBe('User');
+
+        logger.info('PASS: User text is displayed at the bottom');
+
+    } catch (error) {
+        logger.error(`FAIL: User Count Card verification failed: ${error.message}`);
+        throw error;
+    }
+
 
 });
 
 
 
 Then('Admin should see Program count', async ({homePage}) => {
-  // Step: Then Admin should see Program count
-  // From: features/homepage.feature:47:7
- 
+
+
+   logger.info('Verifying Program Count Card on homepage');
+
     const result = await homePage.verifyProgramCountCard();
 
-    // Verify Program Count Card is visible
-    expect(result.cardVisible).toBe(true);
+    logger.info(`Program Count Card visible: ${result.cardVisible}`);
+    logger.info(`Top count visible: ${result.topVisible}`);
+    logger.info(`Expected bottom text: Programs | Actual: ${result.bottomText}`);
 
-    // Verify top section is visible
-    expect(result.topVisible).toBe(true);
+    try {
+        expect(result.cardVisible).toBe(true);
 
-    // Verify bottom section displays Programs
-    expect(result.bottomText).toBe('Programs');
+        logger.info('PASS: Program Count Card is visible');
+
+        expect(result.topVisible).toBe(true);
+
+        logger.info('PASS: Program count is displayed at the top');
+
+        expect(result.bottomText).toBe('Programs');
+
+        logger.info('PASS: Programs text is displayed at the bottom');
+
+    } catch (error) {
+        logger.error(`FAIL: Program Count Card verification failed: ${error.message}`);
+        throw error;
+    }
 });
 
 Then('Admin should see Staff count', async ({homePage}) => {
-  // Step: Then Admin should see Staff count
-  // From: features/homepage.feature:50:7
+ 
   
-    const result = await homePage.verifyStaffCountCard();
+ 
+  const result = await homePage.verifyStaffCountCard();
 
-    // Verify Staff Count Card is visible
-    expect(result.cardVisible).toBe(true);
+    logger.info(`Staff Count Card visible: ${result.cardVisible}`);
+    logger.info(`Top count visible: ${result.topVisible}`);
+    logger.info(`Expected bottom text: Staff | Actual: ${result.bottomText}`);
 
-    // Verify top section is visible
-    expect(result.topVisible).toBe(true);
+    try {
+        expect(result.cardVisible).toBe(true);
 
-    // Verify bottom section displays Staff
-    expect(result.bottomText).toBe('Staff');
+        logger.info('PASS: Staff Count Card is visible');
+
+        expect(result.topVisible).toBe(true);
+
+        logger.info('PASS: Staff count is displayed at the top');
+
+        expect(result.bottomText).toBe('Staff');
+
+        logger.info('PASS: Staff text is displayed at the bottom');
+
+    } catch (error) {
+        logger.error(`FAIL: Staff Count Card verification failed: ${error.message}`);
+        throw error;
+    }
 });
 Then('Admin should see Batch count', async ({homePage}) => {
-  // Step: Then Admin should see Batch count
-  // From: features/homepage.feature:53:7
-      const result = await homePage.verifyBatchCountCard();
+ 
+ 
+         logger.info('Verifying Batch Count Card on homepage');
 
-    // Verify Batch Count Card is visible
-    expect(result.cardVisible).toBe(true);
+       const result = await homePage.verifyBatchCountCard();
 
-    // Verify top section is visible
-    expect(result.topVisible).toBe(true);
+    logger.info(`Batch Count Card visible: ${result.cardVisible}`);
+    logger.info(`Top count visible: ${result.topVisible}`);
+    logger.info(`Expected bottom text: Batches | Actual: ${result.bottomText}`);
 
-    // Verify bottom section displays Batches
-    expect(result.bottomText).toBe('Batches');
+    try {
+        expect(result.cardVisible).toBe(true);
+
+        logger.info('PASS: Batch Count Card is visible');
+
+        expect(result.topVisible).toBe(true);
+
+        logger.info('PASS: Batch count is displayed at the top');
+
+        expect(result.bottomText).toBe('Batches');
+
+        logger.info('PASS: Batches text is displayed at the bottom');
+
+    } catch (error) {
+        logger.error(`FAIL: Batch Count Card verification failed: ${error.message}`);
+        throw error;
+    }
+
 });
 Then('Admin should see the Staff Data table', async ({homePage}) => {
-  // Step: Then Admin should see the Staff Data table
-  // From: features/homepage.feature:56:7
  
+    logger.info('Verifying Staff Data table on homepage');
     const result = await homePage.verifyStaffDataTable();
+    logger.info(`Staff Data table visible: ${result.tableVisible}`);
+    logger.info(`Header 0: ${result.header0}`);
+    logger.info(`Header 1: ${result.header1}`);
+    logger.info(`Header 2: ${result.header2}`);
+    logger.info(`Header 3: ${result.header3}`);
+        try {
+        expect(result.tableVisible).toBe(true);
+        logger.info('PASS: Staff Data table is visible');
 
-    // Verify table visibility
-    expect(result.tableVisible).toBe(true);
+        expect(result.header0).toBe('#');
+        logger.info('PASS: First column header is #');
 
-    // Verify column headers
-    expect(result.header0).toBe('#');
+        expect(result.header1).toBe('First Name');
+        logger.info('PASS: Second column header is First Name');
 
-    expect(result.header1).toBe('First Name');
+        expect(result.header2).toBe('Last Name');
+        logger.info('PASS: Third column header is Last Name');
 
-    expect(result.header2).toBe('Last Name');
+        expect(result.header3).toBe('Phone');
+        logger.info('PASS: Fourth column header is Phone');
 
-    expect(result.header3).toBe('Phone');
+        logger.info('PASS: All Staff Data table headers verified successfully');
+
+    } catch (error) {
+        logger.error(`FAIL: Staff Data table verification failed: ${error.message}`);
+        throw error;
+    }
+
 });
 Then('Admin should see the headers #, First Name, Last Name, Phone in the Staff Data table', async ({homePage}) => {
-  // Step: Then Admin should see the headers #, First Name, Last Name, Phone in the Staff Data table
-  // From: features/homepage.feature:59:7
-      const result = await homePage.verifyStaffTableHeaders();
+         logger.info('Verifying Staff Data table headers');
+         const result = await homePage.verifyStaffTableHeaders();
+          logger.info(`Staff Data table visible: ${result.tableVisible}`);
+         logger.info(`Expected header count: 4 | Actual: ${result.headerCount}`);
+         logger.info(`Actual headers: ${result.headers.join(', ')}`);
+  try {
+        expect(result.tableVisible).toBe(true);
+        logger.info('PASS: Staff Data table is visible');
 
-    // Verify table is visible
-    expect(result.tableVisible).toBe(true);
+        expect(result.headerCount).toBe(4);
+        logger.info('PASS: Staff Data table contains 4 headers');
 
-    // Verify header count
-    expect(result.headerCount).toBe(4);
+        expect(result.headers[0]).toBe('#');
+        logger.info('PASS: First header is #');
 
-    // Verify individual headers
-    expect(result.headers[0]).toBe('#');
-    expect(result.headers[1]).toBe('First Name');
-    expect(result.headers[2]).toBe('Last Name');
-    expect(result.headers[3]).toBe('Phone');
+        expect(result.headers[1]).toBe('First Name');
+        logger.info('PASS: Second header is First Name');
+
+        expect(result.headers[2]).toBe('Last Name');
+        logger.info('PASS: Third header is Last Name');
+
+        expect(result.headers[3]).toBe('Phone');
+        logger.info('PASS: Fourth header is Phone');
+
+        logger.info('PASS: All Staff Data table headers verified successfully');
+
+    } catch (error) {
+        logger.error(`FAIL: Staff Data table headers verification failed: ${error.message}`);
+        throw error;
+    }
 });
 
 
