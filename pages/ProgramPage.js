@@ -1,4 +1,6 @@
-import { expect } from '@playwright/test';
+import { logger } from '../utils/logger.js';
+import { readSheet } from '../utils/excel-util.js';
+
 
 export class ProgramPage {
   constructor(page) {
@@ -32,19 +34,21 @@ export class ProgramPage {
     this.cancelButton = this.page.getByRole('button', { name: 'Cancel' });
     this.closeButton = this.dialog.locator('button.p-dialog-header-close');
     this.searchBox = this.page.getByPlaceholder('Search');
-    this.editButton = this.page.getByRole('button', { name: 'Edit' });
-  }
+    this.editButton = this.page.locator('#editProgram');
+    this.deleteButton = this.page.locator('#deleteProgram');
 
-  async verifyAddNewProgramSubMenu(){
-    await expect(this.addNewProgram).toBeVisible();
+    this.deleteConfirmationDialog = page.locator('.p-confirm-dialog');
+    this.deleteConfirmationMessage = page.locator('.p-confirm-dialog-message');
+    this.yesButton = page.locator('.p-confirm-dialog-accept');
+    this.noButton = page.locator('.p-confirm-dialog-reject');
+    this.closeConfirmationButton = page.locator('.p-dialog-header-close');
+    this.programCheckboxes = this.page.locator('table tbody tr div[role="checkbox"].p-checkbox-box');
+    this.multipleDeleteButton = this.page.locator('div.box button.p-button-danger:has(.pi-trash)');
+    this.firstPageButton = this.page.locator('button.p-paginator-first');
+    this.nextPageButton = this.page.locator('button.p-paginator-next');
+   
   }
-  async verifyManageProgramTitle(){
-    await expect(this.manageProgramHeading).toBeVisible();
-  }
-
   async verifyManageProgramHeadingAlignment() {
-      await expect(this.manageProgramHeading).toBeVisible();
-
       const alignment = await this.manageProgramHeading.evaluate(element => {
           const style = window.getComputedStyle(element);
           const rect = element.getBoundingClientRect();
@@ -55,190 +59,354 @@ export class ProgramPage {
               parentLeft: element.parentElement.getBoundingClientRect().left
           };
       });
-
-      expect(alignment.textAlign).toBe('center');
-      expect(alignment.left - alignment.parentLeft).toBeLessThanOrEqual(10);
-  }
-
-  async verifyMultilpeDeleteDisabled() {
-    await expect(this.multipleDeleteButton).toBeDisabled();
-  }
-  async verifySearchbar() {
-    await expect(this.searchBar).toBeVisible();
-  }
-  async verifySearchPlaceholder() {
-    await expect(this.searchText).toBeVisible();
-  }
-  async verifyProgramTableHeader() {
-    await expect(this.programNameHeader).toBeVisible();
-    await expect(this.programDescriptionHeader).toBeVisible();
-    await expect(this.programStatusHeader).toBeVisible();
-    await expect(this.programEditDeleteHeader).toBeVisible();
-  }
-  async verifyCheckboxUnchecked() {
-    await expect(this.programNameCheckbox).not.toBeChecked();
-  }
-  async verifyCheckboxUncheckedEachrow() {
-    await expect(this.programNameCheckbox).not.toBeChecked();
+      return alignment;
   }
   async verifyEachRowCheckboxUnchecked() {
     const count = await this.rowCheckboxes.count();
-    expect(count).toBeGreaterThan(0);
+    const checkboxStates = [];
     for (let i = 0; i < count; i++) {
-        await expect(this.rowCheckboxes.nth(i)).toHaveAttribute('aria-checked', 'false');
+        const state = await this.rowCheckboxes.nth(i).getAttribute('aria-checked');
+        checkboxStates.push(state);
     }
+    return { count, checkboxStates };
   }
   async verifySortIconPresence() {
     const headerCount = await this.sortableHeaders.count();
     const iconCount = await this.sortIcons.count();
-    // At least one sortable header should exist
-    expect(headerCount).toBeGreaterThan(0);
-    // Every sortable header should have a sort icon
-    expect(iconCount).toBe(headerCount);
-    for (let i = 0; i < headerCount; i++) {
-      await expect(this.sortIcons.nth(i)).toBeVisible();
+    const iconVisibility = [];
+    for (let i = 0; i < iconCount; i++) {
+        const isVisible = await this.sortIcons.nth(i).isVisible();
+        iconVisibility.push(isVisible);
     }
+    return {headerCount,iconCount,iconVisibility};
   }
-  async verifyEditDeleteIconPresence() {
+ async verifyEditDeleteIconPresence() {
     const rows = this.page.locator('table tbody tr');
     const rowCount = await rows.count();
+    const iconVisibility = [];
     for (let i = 0; i < rowCount; i++) {
         const row = rows.nth(i);
         const editButton = row.locator('#editProgram');
         const deleteButton = row.locator('#deleteProgram');
-        await expect(editButton).toBeVisible();
-        await expect(deleteButton).toBeVisible();
+        iconVisibility.push({
+            editVisible: await editButton.isVisible(),
+            deleteVisible: await deleteButton.isVisible()
+        });
     }
+    return { rowCount, iconVisibility };
   }
-
   async verifyPaginationPresence() {
-    // Verify pagination information is visible
-    await expect(this.paginationInfo).toBeVisible();
-    // Get pagination text
     const paginationText = await this.paginationInfo.textContent();
-    // Extract starting, ending and total records
-    const match = paginationText.match(/Showing (\d+) to (\d+) of (\d+) entries/i);
-    expect(match).not.toBeNull();
-    const startRecord = Number(match[1]);
-    const endRecord = Number(match[2]);
-    const totalRecords = Number(match[3]);
-    // Validate record numbers
-    expect(startRecord).toBeGreaterThan(0);
-    expect(endRecord).toBeGreaterThanOrEqual(startRecord);
-    expect(totalRecords).toBeGreaterThanOrEqual(endRecord);
-    // Verify pagination controls
-    await expect(this.paginationControls).toBeVisible();
+    const match = paginationText.match(
+        /Showing (\d+) to (\d+) of (\d+) entries/i
+    );
+    let startRecord = null;
+    let endRecord = null;
+    let totalRecords = null;
+    if (match) {
+        startRecord = Number(match[1]);
+        endRecord = Number(match[2]);
+        totalRecords = Number(match[3]);
+    }
+    const paginationInfoVisible = await this.paginationInfo.isVisible();
+    const paginationControlsVisible = await this.paginationControls.isVisible();
+    return {
+        paginationInfoVisible,
+        paginationControlsVisible,
+        matchFound: match !== null,
+        startRecord,
+        endRecord,
+        totalRecords
+    };
   }
 
   async verifyFooterMessage() {
-    // Verify footer message is visible
-    await expect(this.footerMessage).toBeVisible();
-    // Get footer text
     const footerText = await this.footerMessage.textContent();
-    // Extract total number of programs
     const match = footerText.match(/In total there are (\d+) programs/i);
-    expect(match).not.toBeNull();
-    const totalPrograms = Number(match[1]);
-    // Verify total programs count
-    expect(totalPrograms).toBeGreaterThanOrEqual(0);
+    let totalPrograms = null;
+    if (match) {
+        totalPrograms = Number(match[1]);
+    }
+    const footerVisible = await this.footerMessage.isVisible();
+    return {
+        footerVisible,
+        matchFound: match !== null,
+        totalPrograms
+    };
 }
 
 ///////////////// ADD PROGRAM UI VALIDATION ///////////////
-  async VerifyProgramPageOnAddProgram(){
+async VerifyProgramPageOnAddProgram() {
+  await this.program.click();
+  return await this.page.url();
+}
+
+////////////////////////////ADD PROGRAM FUNCTIONAL VALIDATION//////////////////////////////////////
+async verifyProgramDialog() {
     await this.program.click();
-    await expect(this.page).toHaveURL(
-    'https://lms-frontend-hackathon-6dcccb9dd0fa.herokuapp.com/program'
-    );    
-  }
-  async clickAddNewProgram(){
-      await this.addNewProgram.click();
-  }
-  async verifyProgramDetailsDialog() {
-   // console.log('Dialog count:', await this.page.locator('p-dialog').count());
-    await expect(this.dialog).toBeVisible();
-    await expect(this.dialog.locator('.p-dialog-title')).toHaveText('Program Details');
-  }
-
-  async verifyMandatoryFieldAsterisks() {
-    await expect(this.nameAsterisk).toHaveText('*');
-    await expect(this.nameAsterisk).toHaveCSS('color', 'rgb(255, 0, 0)');
-    await expect(this.statusAsterisk).toHaveText('*');
-    await expect(this.statusAsterisk).toHaveCSS('color', 'rgb(255, 0, 0)'); 
-  }
-  async verifyProgramNameTextBox() {
-    await expect(this.programNameInput).toBeVisible();
-  }
-  async verifyDescriptionTextBox() {
-    await expect(this.descriptionInput).toBeVisible();
-  }
-  async verifyRadioButtons() {
-    await expect(this.activeRadioButton).toBeVisible();
-    await expect(this.inactiveRadioButton).toBeVisible();
-  }
-  async verifySaveCancelButtons() {
-    await expect(this.saveButton ).toBeVisible();
-    await expect(this.cancelButton ).toBeVisible();
-  }
-
-  //////////////////////////ADD PROGRAM FUNCTIONAL VALIDATION//////////////////////////////////////
-  async verifyProgramDialog() {
-   // console.log('Dialog count:', await this.page.locator('p-dialog').count());
-   await this.program.click();
-   await this.addNewProgram.click();
-   await expect(this.dialog).toBeVisible();
-   await expect(this.dialog.locator('.p-dialog-title')).toHaveText('Program Details');
-  }
-
-  async clickSaveButton() {
+    await this.addNewProgram.click();
+    const dialogVisible = await this.dialog.isVisible();
+    const dialogTitle = await this.dialog.locator('.p-dialog-title').textContent();
+    return {
+        dialogVisible,
+        dialogTitle
+    };
+}
+async clickSaveButton() {
     await this.saveButton.click();
-  }
-
-  async verifyMandatoryFieldValidation() {
-    // Verify Program Name is mandatory
-    await expect(this.programNameInput).toBeEmpty();
-    // Verify Name required error message
-    await expect(this.page.getByText('Program name is required')).toBeVisible();
-    // Verify neither status is selected
-    await expect(this.page.locator('#Active')).not.toBeChecked();
-    await expect(this.page.locator('#Inactive')).not.toBeChecked();
-    // Verify Status required error message
-    await expect(this.page.getByText('Status is required')).toBeVisible();
+}
+async verifyMandatoryFieldValidation(Data) {
+    const result = {};
+    if (Data.Expectedmessage.trim() === "Program Name is required") {
+        result.programNameEmpty = await this.programNameInput.evaluate(
+            element => element.value === ''
+        );
+        result.errorVisible = await this.page.getByText(Data.Expectedmessage.trim(),
+        { exact: false }).first().isVisible();
+    }
+    if (Data.Expectedmessage === "Status is required") {
+        result.activeUnchecked = !(await this.page.locator('#Active').isChecked());
+        result.inactiveUnchecked = !(await this.page.locator('#Inactive').isChecked());
+        result.errorVisible = await this.page.getByText(Data.Expectedmessage,{ exact: false }).first().isVisible();
+    }
+    if (Data.Expectedmessage === "Enter 4–25 characters, starting with a letter. Only letters and hyphens are allowed") {
+        await this.programNameInput.fill(Data.Programname);
+        result.programNameValue = await this.programNameInput.inputValue();
+        result.errorVisible = await this.page.getByText(
+        Data.Expectedmessage,{ exact: false }).first().isVisible();
+    }
+    return result;
 }
 
-async clickCancelButton() {
-  await this.cancelButton.click();
-}
-async verifyProgramDetailsFormDisappears() {
-  await expect(this.dialog).toBeHidden();
-}
-async clickCloseButton() {
-  await this.closeButton.click();
-}
-async generateUniqueProgramName() {
-    const programName = `Python-${Math.random().toString(36).substring(2, 6).replace(/[0-9]/g, 'a')}`;
-    return programName;
-}
-async enterValidProgramDetails(programName) {
-    await this.programNameInput.fill(programName);
-    await this.descriptionInput.fill("Hackathon");
-    await this.selectStatus('Active');
+async enterValidProgramDetails(Data) {
+    await this.programNameInput.fill(Data.Programname);
+    await this.descriptionInput.fill(Data.Description);
+    await this.selectStatus(Data.Status);
 }
 async selectStatus(status) {
-  await this.dialog
-    .locator(`p-radiobutton:has(input[id="${status}"]) .p-radiobutton-box`)
+  await this.dialog.locator(`p-radiobutton:has(input[id="${status}"]) .p-radiobutton-box`)
     .click();
 }
-async expectMessage(message) {
-  await expect(this.page.getByText(message, { exact: false }).first()).toBeVisible();
+async verifyMessage(message) {
+    const messageLocator = this.page.getByText(message, {exact: false}).first();
+    const isVisible = await messageLocator.isVisible();
+    console.log("Expected message:", message);
+    return isVisible;
 }
-async enterNumericProgramName() {
-    await this.programNameInput.fill('program12345');
+async findProgramBySearch(programName) {
+    console.log("Program name:", programName);
+    await this.searchBox.fill(programName);
+    const programRow = this.page.locator('table tbody tr').filter({
+        hasText: programName
+    });
+    const rowCount = await programRow.count();
+    return {programRow, rowCount};
 }
 async searchProgram(programName) {
     await this.searchBox.fill(programName);
     await this.searchBox.press('Enter');
 }
-async verifyProgramDetails(programName) {
-    await expect(this.page.locator('table').getByText(programName, { exact: false }).first()).toBeVisible();
+
+async verifyProgramDetails(Data) {
+    console.log("verifyProgramDetails: program name", Data.Programname);
+    if (!Data.Programname) {
+        throw new Error('Programname is undefined in Excel data');
+    }
+    const programRow = this.page.locator('table tbody tr').filter({
+        has: this.page.getByText(Data.Programname, { exact: true })
+    });
+    const programName = await programRow.locator('td').nth(1).textContent();
+    const description = await programRow.locator('td').nth(2).textContent();
+    const status = await programRow.locator('td').nth(3).textContent();
+    return {
+        programName: programName.trim(),
+        description: description.trim(),
+        status: status.trim()
+    };
+}
+
+
+//////////////////////////////////EDIT PROGRAM ////////////////////
+async clickProgramEditOption(ProgramName) {
+    await this.page.keyboard.press('Escape');
+    const result = await this.findProgramBySearch(ProgramName);
+    const programRow = result.programRow;
+    await programRow.locator('#editProgram').click();
+}
+
+////////////////////////////////DELETE PROGRAM ////////////////////
+async clickProgramDeleteOption(ProgramName) {
+    await this.page.keyboard.press('Escape');
+    const result = await this.findProgramBySearch(ProgramName);
+    const programRow = result.programRow;
+    await programRow.locator('#deleteProgram').click();
+}
+
+
+///////////////////////// SEARCH PROGRAM/////////////////////////
+
+
+async verifyMultipleProgramDetailsByPartialName(partialProgramName) {
+    const programRows = this.page.locator('table tbody tr').filter({
+        hasText: partialProgramName });
+    const count = await programRows.count();
+    const programDetails = [];
+    console.log('Number of matching programs:', count);
+    for (let i = 0; i < count; i++) {
+        const row = programRows.nth(i);
+        const programName = await row.locator('td').nth(1).textContent();
+        const description = await row.locator('td').nth(2).textContent();
+        const status = await row.locator('td').nth(3).textContent();
+        programDetails.push({
+            programName: programName?.trim(),
+            description: description?.trim(),
+            status: status?.trim()
+        });
+    }
+    await this.page.waitForTimeout(1000);
+    return {count,
+        programDetails
+    };
+}
+
+///////////////////////////////MULTIPLE DELETE /////////////////////////
+async selectMultiplePrograms() {
+    await this.page.keyboard.press('Escape');
+    const count = await this.programCheckboxes.count();
+    for (let i = 0; i < count; i++) {
+        const checkbox = this.programCheckboxes.nth(i);
+        await checkbox.click();
+    }
+    const checkboxStates = [];
+    for (let i = 0; i < count; i++) {
+        const state = await this.programCheckboxes.nth(i)
+            .getAttribute('aria-checked');
+        checkboxStates.push(state);
+    }
+    return {count, checkboxStates};
+}
+async findProgramOnEveryPage(programName) {    
+    while (true) {
+        const row = this.page.locator('table tbody tr').filter({
+            hasText: programName
+        });
+        // Check whether the program exists on the current page
+        if (await row.count() > 0) {
+            return row;
+        }
+        // Stop if there are no more pages
+        if (!(await this.nextPageButton.isEnabled())) {
+            throw new Error(`Program "${programName}" was not found on any page`);
+        }
+        await this.nextPageButton.click();
+        await this.page.waitForTimeout(300);
+    }
+}
+
+async createAndDeleteMultiplePrograms(scenario) {
+    // Read all program records from Excel
+    const programData = readSheet('Program').filter(
+        row => row.scenario === scenario);
+    this.selectedProgramNames = [];
+    // Create all programs
+    for (const Data of programData) {
+        await this.program.click();
+        await this.addNewProgram.click();
+        await this.programNameInput.fill(Data.Programname);
+        await this.descriptionInput.fill(Data.Description);
+        await this.selectStatus(Data.Status);
+        await this.saveButton.click();
+    }      
+    // Select all created programs
+    for (const Data of programData) {
+        await this.page.keyboard.press('Escape');
+        if (await this.firstPageButton.isEnabled()) {
+          await this.firstPageButton.click();
+        }
+        const row = await this.findProgramOnEveryPage(Data.Programname);
+        const checkbox = row.locator(
+            'div[role="checkbox"].p-checkbox-box'
+        );
+        await checkbox.click();
+        this.selectedProgramNames.push(Data.Programname);
+    }
+    // Click multiple delete
+    await this.multipleDeleteButton.click();   
+}
+
+async searchDeletedPrograms(scenario) {
+    const programData = readSheet('Program').filter(
+        row => row.scenario === scenario
+    );
+    for (const Data of programData) {
+        await this.searchBox.fill(Data.Programname);
+        await this.searchBox.press('Enter');
+    }
+}
+async verifyDeletedProgramsNotVisible(scenario) {
+    const programData = readSheet('Program').filter(
+        row => row.scenario === scenario
+    );
+    const searchResults = [];
+    for (const Data of programData) {
+        await this.searchBox.fill(Data.Programname);
+        const rows = this.page.locator('table tbody tr').filter({
+            hasText: Data.Programname
+        });
+        const count = await rows.count();
+        searchResults.push({programName: Data.Programname,
+            rowCount: count
+        });
+    }
+    return searchResults;
+}
+
+async verifyProgramsStillSelected() {
+    const programStates = [];
+    for (const programName of this.selectedProgramNames) {
+        const row = this.page.locator('table tbody tr').filter({
+            hasText: programName
+        });
+        const rowCount = await row.count();
+        let checkboxState = null;
+        if (rowCount === 1) {
+            const checkbox = row.locator(
+                'div[role="checkbox"].p-checkbox-box'
+            );
+            checkboxState = await checkbox.getAttribute('aria-checked');
+        }
+        programStates.push({programName, rowCount, checkboxState});
+    }
+    return programStates;
+}
+
+
+//////////////////////////////SUBULAKSHMI SORTING//////////////////////
+ async navigateToProgramPage() {
+    await this.page.goto('/program');
+
+    // Verify that the Program page is displayed
+    await expect(this.page.locator('th[psortablecolumn="programName"]')
+    ).toBeVisible();
+}
+
+async clickProgramNameSortArrow() {
+        const programNameSort = this.page.locator(
+        'th[psortablecolumn="programName"]'
+    );
+    await programNameSort.click();
+}
+
+async verifyProgramNameAscendingOrder() {    
+  const programNameSort = this.page.locator(
+      'th[psortablecolumn="programName"]'
+  );
+  await expect(programNameSort).toHaveAttribute(
+      'aria-sort',
+      'ascending'
+  );
+  console.log('Program Name sorted in ascending order');
 }
 }
+
+
