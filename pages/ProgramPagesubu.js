@@ -100,6 +100,7 @@ async clickProgramDescriptionArrow() {
 
     // Click sorting arrow
     await sortingArrow.click();
+      await sortingArrow.click();
   
   }
 async verifyProgramDescriptionAscending() {
@@ -150,6 +151,7 @@ async clickProgramStatusArrow() {
 
     // Click sorting header
     await programStatusSort.click()
+      await programStatusSort.click()
 
 }
 async verifyProgramStatusAscending() {
