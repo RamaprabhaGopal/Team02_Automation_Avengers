@@ -337,6 +337,103 @@ test.describe('Batch Page Navigation', () => {
     await Then('Admin should see the confirmation alert box closed', null, { batchPage }); 
   });
 
+  test('TC00B34 Verify Multiple Delete button is enabled after selecting multiple batches', { tag: ['@batch', '@deleteMultipleBatch'] }, async ({ Given, When, Then, batchPage }) => { 
+    await Given('Admin is on the Batch page with navigation menu closed', null, { batchPage }); 
+    await When('Admin selects more than one batch using checkbox', null, { batchPage }); 
+    await Then('Admin should see the Multiple Delete button enabled', null, { batchPage }); 
+  });
+
+  test('TC00B35 Verify Multiple Delete Confirmation form', { tag: ['@batch', '@deleteMultipleBatch'] }, async ({ Given, When, Then, batchPage }) => { 
+    await Given('Admin is on the Batch page with navigation menu closed', null, { batchPage }); 
+    await When('Admin selects more than one batch using checkbox', null, { batchPage }); 
+    await When('Admin clicks the Multiple Delete button', null, { batchPage }); 
+    await Then('Admin should see the multiple delete confirmation form', null, { batchPage }); 
+  });
+
+  test('TC00B36 Verify Next Page Navigation', { tag: ['@batch', '@Batch_Pagination', '@nextPage'] }, async ({ Given, When, Then, batchPage }) => { 
+    await Given('Admin is on the Batch page with navigation menu closed', null, { batchPage }); 
+    await When('Admin clicks the next page option in pagination', null, { batchPage }); 
+    await Then('Admin should see the next page on the batch table', null, { batchPage }); 
+  });
+
+  test('TC00B37 Verify Last Page Navigation', { tag: ['@batch', '@Batch_Pagination', '@lastPage'] }, async ({ Given, When, Then, batchPage }) => { 
+    await Given('Admin is on the Batch page except the last page', null, { batchPage }); 
+    await When('Admin clicks the last page option in pagination', null, { batchPage }); 
+    await Then('Admin should see the last page on the batch table', null, { batchPage }); 
+  });
+
+  test('TC00B38 Verify Previous Page Navigation', { tag: ['@batch', '@Batch_Pagination', '@previousPage'] }, async ({ Given, When, Then, batchPage }) => { 
+    await Given('Admin is on the batch table on any page except the first page', null, { batchPage }); 
+    await When('Admin clicks the previous page option in pagination', null, { batchPage }); 
+    await Then('Admin should see the previous page on the batch table', null, { batchPage }); 
+  });
+
+  test('TC00B39 Verify First Page Navigation', { tag: ['@batch', '@Batch_Pagination', '@firstPage'] }, async ({ Given, When, Then, batchPage }) => { 
+    await Given('Admin is on any page except the first page of batch table', null, { batchPage }); 
+    await When('Admin clicks the first page option in pagination', null, { batchPage }); 
+    await Then('Admin should see the very first page on the data table', null, { batchPage }); 
+  });
+
+  test('TC00B40 Verify Previous arrow disabled on first page', { tag: ['@batch', '@Batch_Pagination', '@previousDisabled'] }, async ({ Given, Then, batchPage }) => { 
+    await Given('Admin is on the first page of batch table', null, { batchPage }); 
+    await Then('Admin should see the Previous arrow disabled', null, { batchPage }); 
+  });
+
+  test('TC00B41 Verify First page arrow disabled on first page', { tag: ['@batch', '@Batch_Pagination', '@firstDisabled'] }, async ({ Given, Then, batchPage }) => { 
+    await Given('Admin is on the first page of batch table', null, { batchPage }); 
+    await Then('Admin should see the First page arrow disabled', null, { batchPage }); 
+  });
+
+  test('TC00B42 Verify Next page arrow enabled on first page', { tag: ['@batch', '@Batch_Pagination', '@nextEnabled'] }, async ({ Given, Then, batchPage }) => { 
+    await Given('Admin is on the first page of batch table', null, { batchPage }); 
+    await Then('Admin should see the Next arrow enabled', null, { batchPage }); 
+  });
+
+  test('TC00B43 Verify Last page arrow enabled on first page', { tag: ['@batch', '@Batch_Pagination', '@lastEnabled'] }, async ({ Given, Then, batchPage }) => { 
+    await Given('Admin is on the first page of batch table', null, { batchPage }); 
+    await Then('Admin should see the Last page arrow enabled', null, { batchPage }); 
+  });
+
+  test.describe('Verify Batch Search using Excel data - <ScenarioName>', () => {
+
+    test('Verify Batch Search using Excel data - SearchBatchName', { tag: ['@batch', '@Batch_Search'] }, async ({ Given, When, Then, batchPage, page }) => { 
+      await Given('Admin loads batch search data from Excel and opens Batch page for "SearchBatchName"', null, { batchPage, page }); 
+      await When('Admin searches batch data using Excel', null, { batchPage, page }); 
+      await Then('Admin should see the expected batch search results', null, { batchPage, page }); 
+    });
+
+    test('Verify Batch Search using Excel data - SearchDescription', { tag: ['@batch', '@Batch_Search'] }, async ({ Given, When, Then, batchPage, page }) => { 
+      await Given('Admin loads batch search data from Excel and opens Batch page for "SearchDescription"', null, { batchPage, page }); 
+      await When('Admin searches batch data using Excel', null, { batchPage, page }); 
+      await Then('Admin should see the expected batch search results', null, { batchPage, page }); 
+    });
+
+    test('Verify Batch Search using Excel data - SearchProgram', { tag: ['@batch', '@Batch_Search'] }, async ({ Given, When, Then, batchPage, page }) => { 
+      await Given('Admin loads batch search data from Excel and opens Batch page for "SearchProgram"', null, { batchPage, page }); 
+      await When('Admin searches batch data using Excel', null, { batchPage, page }); 
+      await Then('Admin should see the expected batch search results', null, { batchPage, page }); 
+    });
+
+    test('Verify Batch Search using Excel data - SearchClasses', { tag: ['@batch', '@Batch_Search'] }, async ({ Given, When, Then, batchPage, page }) => { 
+      await Given('Admin loads batch search data from Excel and opens Batch page for "SearchClasses"', null, { batchPage, page }); 
+      await When('Admin searches batch data using Excel', null, { batchPage, page }); 
+      await Then('Admin should see the expected batch search results', null, { batchPage, page }); 
+    });
+
+    test('Verify Batch Search using Excel data - SearchInvalidBatch', { tag: ['@batch', '@Batch_Search'] }, async ({ Given, When, Then, batchPage, page }) => { 
+      await Given('Admin loads batch search data from Excel and opens Batch page for "SearchInvalidBatch"', null, { batchPage, page }); 
+      await When('Admin searches batch data using Excel', null, { batchPage, page }); 
+      await Then('Admin should see the expected batch search results', null, { batchPage, page }); 
+    });
+
+    test('Verify Batch Search using Excel data - SearchStatus', { tag: ['@batch', '@Batch_Search'] }, async ({ Given, When, Then, batchPage, page }) => { 
+      await Given('Admin loads batch search data from Excel and opens Batch page for "SearchStatus"', null, { batchPage, page }); 
+      await When('Admin searches batch data using Excel', null, { batchPage, page }); 
+      await Then('Admin should see the expected batch search results', null, { batchPage, page }); 
+    });
+
+  });
+
 });
 
 // == technical section ==
@@ -393,4 +490,20 @@ const bddFileData = [ // bdd-data-start
   {"pwTestLine":322,"pickleLine":272,"tags":["@batch","@deleteBatch"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":323,"gherkinStepLine":273,"keywordType":"Context","textWithKeyword":"Given Admin is on the Batch page with navigation menu closed","stepMatchArguments":[]},{"pwStepLine":324,"gherkinStepLine":274,"keywordType":"Action","textWithKeyword":"When Admin clicks the delete icon and confirms deletion by clicking Yes","stepMatchArguments":[]},{"pwStepLine":325,"gherkinStepLine":275,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the successful deletion message and verify that the batch is deleted","stepMatchArguments":[]}]},
   {"pwTestLine":328,"pickleLine":278,"tags":["@batch","@deleteBatch"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":329,"gherkinStepLine":279,"keywordType":"Context","textWithKeyword":"Given Admin is on the Batch page with navigation menu closed","stepMatchArguments":[]},{"pwStepLine":330,"gherkinStepLine":280,"keywordType":"Action","textWithKeyword":"When Admin clicks the delete icon and cancels deletion by clicking No","stepMatchArguments":[]},{"pwStepLine":331,"gherkinStepLine":281,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the confirmation alert box closed and verify that the batch is not deleted","stepMatchArguments":[]}]},
   {"pwTestLine":334,"pickleLine":284,"tags":["@batch","@deleteBatch"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":335,"gherkinStepLine":285,"keywordType":"Context","textWithKeyword":"Given Admin is on the Batch page with navigation menu closed","stepMatchArguments":[]},{"pwStepLine":336,"gherkinStepLine":286,"keywordType":"Action","textWithKeyword":"When Admin clicks the delete icon and then clicks the close icon","stepMatchArguments":[]},{"pwStepLine":337,"gherkinStepLine":287,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the confirmation alert box closed","stepMatchArguments":[]}]},
+  {"pwTestLine":340,"pickleLine":294,"tags":["@batch","@deleteMultipleBatch"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":341,"gherkinStepLine":295,"keywordType":"Context","textWithKeyword":"Given Admin is on the Batch page with navigation menu closed","stepMatchArguments":[]},{"pwStepLine":342,"gherkinStepLine":296,"keywordType":"Action","textWithKeyword":"When Admin selects more than one batch using checkbox","stepMatchArguments":[]},{"pwStepLine":343,"gherkinStepLine":297,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the Multiple Delete button enabled","stepMatchArguments":[]}]},
+  {"pwTestLine":346,"pickleLine":301,"tags":["@batch","@deleteMultipleBatch"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":347,"gherkinStepLine":302,"keywordType":"Context","textWithKeyword":"Given Admin is on the Batch page with navigation menu closed","stepMatchArguments":[]},{"pwStepLine":348,"gherkinStepLine":303,"keywordType":"Action","textWithKeyword":"When Admin selects more than one batch using checkbox","stepMatchArguments":[]},{"pwStepLine":349,"gherkinStepLine":304,"keywordType":"Action","textWithKeyword":"When Admin clicks the Multiple Delete button","stepMatchArguments":[]},{"pwStepLine":350,"gherkinStepLine":305,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the multiple delete confirmation form","stepMatchArguments":[]}]},
+  {"pwTestLine":353,"pickleLine":313,"tags":["@batch","@Batch_Pagination","@nextPage"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":354,"gherkinStepLine":314,"keywordType":"Context","textWithKeyword":"Given Admin is on the Batch page with navigation menu closed","stepMatchArguments":[]},{"pwStepLine":355,"gherkinStepLine":315,"keywordType":"Action","textWithKeyword":"When Admin clicks the next page option in pagination","stepMatchArguments":[]},{"pwStepLine":356,"gherkinStepLine":316,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the next page on the batch table","stepMatchArguments":[]}]},
+  {"pwTestLine":359,"pickleLine":320,"tags":["@batch","@Batch_Pagination","@lastPage"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":360,"gherkinStepLine":321,"keywordType":"Context","textWithKeyword":"Given Admin is on the Batch page except the last page","stepMatchArguments":[]},{"pwStepLine":361,"gherkinStepLine":322,"keywordType":"Action","textWithKeyword":"When Admin clicks the last page option in pagination","stepMatchArguments":[]},{"pwStepLine":362,"gherkinStepLine":323,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the last page on the batch table","stepMatchArguments":[]}]},
+  {"pwTestLine":365,"pickleLine":327,"tags":["@batch","@Batch_Pagination","@previousPage"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":366,"gherkinStepLine":328,"keywordType":"Context","textWithKeyword":"Given Admin is on the batch table on any page except the first page","stepMatchArguments":[]},{"pwStepLine":367,"gherkinStepLine":329,"keywordType":"Action","textWithKeyword":"When Admin clicks the previous page option in pagination","stepMatchArguments":[]},{"pwStepLine":368,"gherkinStepLine":330,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the previous page on the batch table","stepMatchArguments":[]}]},
+  {"pwTestLine":371,"pickleLine":334,"tags":["@batch","@Batch_Pagination","@firstPage"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":372,"gherkinStepLine":335,"keywordType":"Context","textWithKeyword":"Given Admin is on any page except the first page of batch table","stepMatchArguments":[]},{"pwStepLine":373,"gherkinStepLine":336,"keywordType":"Action","textWithKeyword":"When Admin clicks the first page option in pagination","stepMatchArguments":[]},{"pwStepLine":374,"gherkinStepLine":337,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the very first page on the data table","stepMatchArguments":[]}]},
+  {"pwTestLine":377,"pickleLine":341,"tags":["@batch","@Batch_Pagination","@previousDisabled"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":378,"gherkinStepLine":342,"keywordType":"Context","textWithKeyword":"Given Admin is on the first page of batch table","stepMatchArguments":[]},{"pwStepLine":379,"gherkinStepLine":343,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the Previous arrow disabled","stepMatchArguments":[]}]},
+  {"pwTestLine":382,"pickleLine":347,"tags":["@batch","@Batch_Pagination","@firstDisabled"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":383,"gherkinStepLine":348,"keywordType":"Context","textWithKeyword":"Given Admin is on the first page of batch table","stepMatchArguments":[]},{"pwStepLine":384,"gherkinStepLine":349,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the First page arrow disabled","stepMatchArguments":[]}]},
+  {"pwTestLine":387,"pickleLine":353,"tags":["@batch","@Batch_Pagination","@nextEnabled"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":388,"gherkinStepLine":354,"keywordType":"Context","textWithKeyword":"Given Admin is on the first page of batch table","stepMatchArguments":[]},{"pwStepLine":389,"gherkinStepLine":355,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the Next arrow enabled","stepMatchArguments":[]}]},
+  {"pwTestLine":392,"pickleLine":359,"tags":["@batch","@Batch_Pagination","@lastEnabled"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":393,"gherkinStepLine":360,"keywordType":"Context","textWithKeyword":"Given Admin is on the first page of batch table","stepMatchArguments":[]},{"pwStepLine":394,"gherkinStepLine":361,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the Last page arrow enabled","stepMatchArguments":[]}]},
+  {"pwTestLine":399,"pickleLine":377,"tags":["@batch","@Batch_Search"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":400,"gherkinStepLine":371,"keywordType":"Context","textWithKeyword":"Given Admin loads batch search data from Excel and opens Batch page for \"SearchBatchName\"","stepMatchArguments":[{"group":{"start":66,"value":"\"SearchBatchName\"","children":[{"start":67,"value":"SearchBatchName","children":[{}]},{"children":[{}]}]},"parameterTypeName":"string"}]},{"pwStepLine":401,"gherkinStepLine":372,"keywordType":"Action","textWithKeyword":"When Admin searches batch data using Excel","stepMatchArguments":[]},{"pwStepLine":402,"gherkinStepLine":373,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the expected batch search results","stepMatchArguments":[]}]},
+  {"pwTestLine":405,"pickleLine":378,"tags":["@batch","@Batch_Search"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":406,"gherkinStepLine":371,"keywordType":"Context","textWithKeyword":"Given Admin loads batch search data from Excel and opens Batch page for \"SearchDescription\"","stepMatchArguments":[{"group":{"start":66,"value":"\"SearchDescription\"","children":[{"start":67,"value":"SearchDescription","children":[{}]},{"children":[{}]}]},"parameterTypeName":"string"}]},{"pwStepLine":407,"gherkinStepLine":372,"keywordType":"Action","textWithKeyword":"When Admin searches batch data using Excel","stepMatchArguments":[]},{"pwStepLine":408,"gherkinStepLine":373,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the expected batch search results","stepMatchArguments":[]}]},
+  {"pwTestLine":411,"pickleLine":379,"tags":["@batch","@Batch_Search"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":412,"gherkinStepLine":371,"keywordType":"Context","textWithKeyword":"Given Admin loads batch search data from Excel and opens Batch page for \"SearchProgram\"","stepMatchArguments":[{"group":{"start":66,"value":"\"SearchProgram\"","children":[{"start":67,"value":"SearchProgram","children":[{}]},{"children":[{}]}]},"parameterTypeName":"string"}]},{"pwStepLine":413,"gherkinStepLine":372,"keywordType":"Action","textWithKeyword":"When Admin searches batch data using Excel","stepMatchArguments":[]},{"pwStepLine":414,"gherkinStepLine":373,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the expected batch search results","stepMatchArguments":[]}]},
+  {"pwTestLine":417,"pickleLine":380,"tags":["@batch","@Batch_Search"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":418,"gherkinStepLine":371,"keywordType":"Context","textWithKeyword":"Given Admin loads batch search data from Excel and opens Batch page for \"SearchClasses\"","stepMatchArguments":[{"group":{"start":66,"value":"\"SearchClasses\"","children":[{"start":67,"value":"SearchClasses","children":[{}]},{"children":[{}]}]},"parameterTypeName":"string"}]},{"pwStepLine":419,"gherkinStepLine":372,"keywordType":"Action","textWithKeyword":"When Admin searches batch data using Excel","stepMatchArguments":[]},{"pwStepLine":420,"gherkinStepLine":373,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the expected batch search results","stepMatchArguments":[]}]},
+  {"pwTestLine":423,"pickleLine":381,"tags":["@batch","@Batch_Search"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":424,"gherkinStepLine":371,"keywordType":"Context","textWithKeyword":"Given Admin loads batch search data from Excel and opens Batch page for \"SearchInvalidBatch\"","stepMatchArguments":[{"group":{"start":66,"value":"\"SearchInvalidBatch\"","children":[{"start":67,"value":"SearchInvalidBatch","children":[{}]},{"children":[{}]}]},"parameterTypeName":"string"}]},{"pwStepLine":425,"gherkinStepLine":372,"keywordType":"Action","textWithKeyword":"When Admin searches batch data using Excel","stepMatchArguments":[]},{"pwStepLine":426,"gherkinStepLine":373,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the expected batch search results","stepMatchArguments":[]}]},
+  {"pwTestLine":429,"pickleLine":382,"tags":["@batch","@Batch_Search"],"steps":[{"pwStepLine":7,"gherkinStepLine":6,"keywordType":"Context","textWithKeyword":"Given Admin is logged in to LMS Portal","isBg":true,"stepMatchArguments":[]},{"pwStepLine":430,"gherkinStepLine":371,"keywordType":"Context","textWithKeyword":"Given Admin loads batch search data from Excel and opens Batch page for \"SearchStatus\"","stepMatchArguments":[{"group":{"start":66,"value":"\"SearchStatus\"","children":[{"start":67,"value":"SearchStatus","children":[{}]},{"children":[{}]}]},"parameterTypeName":"string"}]},{"pwStepLine":431,"gherkinStepLine":372,"keywordType":"Action","textWithKeyword":"When Admin searches batch data using Excel","stepMatchArguments":[]},{"pwStepLine":432,"gherkinStepLine":373,"keywordType":"Outcome","textWithKeyword":"Then Admin should see the expected batch search results","stepMatchArguments":[]}]},
 ]; // bdd-data-end
