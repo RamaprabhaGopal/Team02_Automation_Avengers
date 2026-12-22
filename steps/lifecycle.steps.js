@@ -8,29 +8,30 @@ const SHEET = 'Lifecycle';
 const SCENARIO = 'program_batch_chain';
 
 // ---------- Scenario 1: create program ----------
-Given('Admin opens the Add New Program dialog', async ({ programPage1 }) => {
-  await programPage1.openAddProgramDialog();
+Given('Admin opens the Add New Program dialog', async ({ programPage }) => {
+  await programPage.openAddProgramDialog();
 });
 
-When('Admin creates a program using the Excel lifecycle data', async ({ programPage1 }) => {
+When('Admin creates a program using the Excel lifecycle data', async ({ programPage }) => {
   const row = getRow(SHEET, SCENARIO);
 
   chain.programName = uniqueLetters(row.ProgramName);
+  // chain.programName = row.ProgramName;
   chain.programDescription = row.ProgramDescription;
   chain.batchDigits = String(row.BatchDigits);
   chain.batchDescription = row.BatchDescription;
   chain.numberOfClasses = row.NumberOfClasses;
 
   logger.info(`Creating program: ${chain.programName}`);
-  await programPage1.enterProgramDetails(chain.programName, chain.programDescription);
-  await programPage1.clickSaveButton();
-  await expect(programPage1.dialog).toBeHidden();
+  await programPage.enterProgramDetails(chain.programName, chain.programDescription);
+  await programPage.clickSaveButton();
+  await expect(programPage.dialog).toBeHidden();
 });
 
-Then('Admin should see the created program in the program list', async ({ programPage1 }) => {
+Then('Admin should see the created program in the program list', async ({ programPage }) => {
   requireChain('programName');
-  await programPage1.searchProgram(chain.programName);
-  await expect(programPage1.getProgramRow(chain.programName).first()).toBeVisible();
+  await programPage.searchProgram(chain.programName);
+  await expect(programPage.getProgramRow(chain.programName).first()).toBeVisible();
 });
 
 // ---------- Scenario 2: create batch ----------
@@ -47,42 +48,42 @@ When('Admin creates a batch using the saved program name and Excel digits', asyn
   });
 });
 
-Then('Admin should see the created batch in the batch list', async ({ batchSubuPage }) => {
+Then('Admin should see the created batch in the batch list', async ({ batchPage }) => {
   requireChain('batchName');
-  await batchSubuPage.searchBatch(chain.batchName);
-  await expect(batchSubuPage.getBatchRow(chain.batchName).first()).toBeVisible();
+  await batchPage.searchBatch(chain.batchName);
+  await expect(batchPage.getBatchRow(chain.batchName).first()).toBeVisible();
 });
 
 // ---------- Scenario 3: delete batch ----------
-Given('Admin is on the Batch page for the saved batch', async ({ batchSubuPage }) => {
+Given('Admin is on the Batch page for the saved batch', async ({ batchPage }) => {
   requireChain('batchName');
-  await batchSubuPage.openBatchPage();
+  await batchPage.openBatchPage();
 });
 
-When('Admin deletes the saved batch and confirms', async ({ batchSubuPage }) => {
-  await batchSubuPage.deleteBatchByName(chain.batchName);
-  await batchSubuPage.clickDeleteConfirmationButton('Yes');
+When('Admin deletes the saved batch and confirms', async ({ batchPage }) => {
+  await batchPage.deleteBatchByName(chain.batchName);
+  await batchPage.clickDeleteConfirmationButton('Yes');
 });
 
-Then('Admin should not see the saved batch in the batch list', async ({ batchSubuPage }) => {
-  await batchSubuPage.searchBatch(chain.batchName);
-  await expect(batchSubuPage.getBatchRow(chain.batchName)).toHaveCount(0);
+Then('Admin should not see the saved batch in the batch list', async ({ batchPage }) => {
+  await batchPage.searchBatch(chain.batchName);
+  await expect(batchPage.getBatchRow(chain.batchName)).toHaveCount(0);
   logger.info(`Batch deleted: ${chain.batchName}`);
 });
 
 // ---------- Scenario 4: delete program ----------
-Given('Admin is on the Program page for the saved program', async ({ programPage1 }) => {
+Given('Admin is on the Program page for the saved program', async ({ programPage }) => {
   requireChain('programName');
-  await programPage1.navigateToProgramPage();
+  await programPage.navigateToProgramPage();
 });
 
-When('Admin deletes the saved program and confirms', async ({ programPage1 }) => {
-  await programPage1.deleteProgramByName(chain.programName);
-  await programPage1.clickConfirmButton('Yes');
+When('Admin deletes the saved program and confirms', async ({ programPage }) => {
+  await programPage.deleteProgramByName(chain.programName);
+  await programPage.clickConfirmButton('Yes');
 });
 
-Then('Admin should not see the saved program in the program list', async ({ programPage1 }) => {
-  await programPage1.searchProgram(chain.programName);
-  await expect(programPage1.getProgramRow(chain.programName)).toHaveCount(0);
+Then('Admin should not see the saved program in the program list', async ({ programPage }) => {
+  await programPage.searchProgram(chain.programName);
+  await expect(programPage.getProgramRow(chain.programName)).toHaveCount(0);
   logger.info(`Program deleted: ${chain.programName}`);
 });
