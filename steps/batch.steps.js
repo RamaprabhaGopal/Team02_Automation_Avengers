@@ -1282,3 +1282,142 @@ Then(
     }
   }
 );
+
+// ==================================================
+// Batch Sorting
+// ==================================================
+
+Given('Admin is on Batch page', async ({ batchPage }) => {
+  logger.info('Opening Batch page');
+  await batchPage.openBatchPage();
+});
+
+// ---------- Batch Name ----------
+When('Admin clicks on Arrow next to batch name', async ({ batchPage }) => {
+  await batchPage.clickSortHeader(batchPage.batchNameHeader);
+});
+
+Then('Admin should see the batch details sorted by batch Name in Ascending order',
+  async ({ batchPage }) => {
+    await expect(batchPage.batchNameHeader).toHaveAttribute('aria-sort', 'ascending');
+    const { actual, expected } = await batchPage.getTextSortData(
+      batchPage.batchNameCells, 'ascending');
+    expect(actual.length).toBeGreaterThan(0);
+    expect(actual).toEqual(expected);
+    logger.info('Batch Name ascending sort verified');
+  });
+
+Given('Admin is in Batch page where Batch names are sorted in ascending order',
+  async ({ batchPage }) => {
+    await batchPage.openBatchPage();
+    await batchPage.clickSortHeader(batchPage.batchNameHeader);
+    await expect(batchPage.batchNameHeader).toHaveAttribute('aria-sort', 'ascending');
+  });
+
+Then('Admin should see the batch Name is sorted in Descending order',
+  async ({ batchPage }) => {
+    await expect(batchPage.batchNameHeader).toHaveAttribute('aria-sort', 'descending');
+    const { actual, expected } = await batchPage.getTextSortData(
+      batchPage.batchNameCells, 'descending');
+    expect(actual.length).toBeGreaterThan(0);
+    expect(actual).toEqual(expected);
+    logger.info('Batch Name descending sort verified');
+  });
+
+// ---------- Batch Description ----------
+When('Admin clicks on Arrow next to batch description', async ({ batchPage }) => {
+  await batchPage.clickSortHeader(batchPage.batchDescriptionHeader);
+});
+
+Then('Admin should see the batch Description is sorted in Ascending order',
+  async ({ batchPage }) => {
+    await expect(batchPage.batchDescriptionHeader).toHaveAttribute('aria-sort', 'ascending');
+    const { actual, expected } = await batchPage.getTextSortData(
+      batchPage.batchDescriptionCells, 'ascending');
+    expect(actual.length).toBeGreaterThan(0);
+    expect(actual).toEqual(expected);
+    logger.info('Batch Description ascending sort verified');
+  });
+
+Given('Admin is in batch page where batch description are sorted in ascending order',
+  async ({ batchPage }) => {
+    await batchPage.openBatchPage();
+    await batchPage.clickSortHeader(batchPage.batchDescriptionHeader);
+    await expect(batchPage.batchDescriptionHeader).toHaveAttribute('aria-sort', 'ascending');
+  });
+
+Then('Admin should see the batch Description is sorted in Descending order',
+  async ({ batchPage }) => {
+    await expect(batchPage.batchDescriptionHeader).toHaveAttribute('aria-sort', 'descending');
+    const { actual, expected } = await batchPage.getTextSortData(
+      batchPage.batchDescriptionCells, 'descending');
+    expect(actual.length).toBeGreaterThan(0);
+    expect(actual).toEqual(expected);
+    logger.info('Batch Description descending sort verified');
+  });
+
+// ---------- No Of Classes ----------
+When('Admin clicks on arrow next to number of classes', async ({ batchPage }) => {
+  await batchPage.clickSortHeader(batchPage.noOfClassesHeader);
+});
+
+Then('Admin should see the batch details sorted by number of classes in ascending order',
+  async ({ batchPage }) => {
+    await expect(batchPage.noOfClassesHeader).toHaveAttribute('aria-sort', 'ascending');
+    const { actual, expected } = await batchPage.getNumberSortData(
+      batchPage.noOfClassesCells, 'ascending');
+    expect(actual.length).toBeGreaterThan(0);
+    expect(actual.every(n => !Number.isNaN(n))).toBe(true);
+    expect(actual).toEqual(expected);
+    logger.info('No Of Classes ascending sort verified');
+  });
+
+Given('Admin is in batch page where number of classes are sorted in ascending order',
+  async ({ batchPage }) => {
+    await batchPage.openBatchPage();
+    await batchPage.clickSortHeader(batchPage.noOfClassesHeader);
+    await expect(batchPage.noOfClassesHeader).toHaveAttribute('aria-sort', 'ascending');
+  });
+
+Then('Admin should see the batch details sorted by number of classes in descending order',
+  async ({ batchPage }) => {
+    await expect(batchPage.noOfClassesHeader).toHaveAttribute('aria-sort', 'descending');
+    const { actual, expected } = await batchPage.getNumberSortData(
+      batchPage.noOfClassesCells, 'descending');
+    expect(actual.length).toBeGreaterThan(0);
+    expect(actual.every(n => !Number.isNaN(n))).toBe(true);
+    expect(actual).toEqual(expected);
+    logger.info('No Of Classes descending sort verified');
+  });
+
+// ---------- Batch Status ----------
+When('Admin clicks on Arrow next to batch status', async ({ batchPage }) => {
+  await batchPage.clickSortHeader(batchPage.batchStatusHeader);
+});
+
+Then('Admin should see the batch status sorted in Ascending order',
+  async ({ batchPage }) => {
+    await expect(batchPage.batchStatusHeader).toHaveAttribute('aria-sort', 'ascending');
+    const { actual, expected } = await batchPage.getTextSortData(
+      batchPage.batchStatusCells, 'ascending');
+    expect(actual.length).toBeGreaterThan(0);
+    expect(actual).toEqual(expected);
+    logger.info('Batch Status ascending sort verified');
+  });
+
+Given('Admin is on batch where batch status are sorted in ascending order',
+  async ({ batchPage }) => {
+    await batchPage.openBatchPage();
+    await batchPage.clickSortHeader(batchPage.batchStatusHeader);
+    await expect(batchPage.batchStatusHeader).toHaveAttribute('aria-sort', 'ascending');
+  });
+
+Then('Admin should see the batch status sorted in Descending order',
+  async ({ batchPage }) => {
+    await expect(batchPage.batchStatusHeader).toHaveAttribute('aria-sort', 'descending');
+    const { actual, expected } = await batchPage.getTextSortData(
+      batchPage.batchStatusCells, 'descending');
+    expect(actual.length).toBeGreaterThan(0);
+    expect(actual).toEqual(expected);
+    logger.info('Batch Status descending sort verified');
+  });
