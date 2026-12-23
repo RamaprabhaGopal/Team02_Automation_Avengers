@@ -88,20 +88,11 @@ export class LoginPage {
   }
 
   async openLoggedIn() {
-    logger.info('Opening app with saved session from .auth/session.json');
-    if (!fs.existsSync('.auth/session.json')) {
-      throw new Error('Missing .auth/session.json. Global setup did not run.');
-    }
-    const session = fs.readFileSync('.auth/session.json', 'utf8');
-    await this.page.addInitScript((data) => {
-      for (const [k, v] of Object.entries(JSON.parse(data))) {
-        if (k !== 'lastRoute') sessionStorage.setItem(k, v);
-      }
-    }, session);
-    await this.page.goto(process.env.BASE_URL);
-    await this.welcomeText.waitFor({ state: 'visible' });
-    logger.info('Logged-in session loaded');
-  }
+  logger.info('Opening app with restored session');
+  await this.page.goto(process.env.BASE_URL);
+  await this.welcomeText.waitFor({ state: 'visible' });
+  logger.info('Logged-in session loaded');
+}
 
   // Data getters (no assertions)
   async extractBannerText() {

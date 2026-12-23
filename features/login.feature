@@ -1,4 +1,4 @@
-@login
+@login @noauth
 Feature: Login
   @login @FunctionalValidation
   Scenario: Admin logs in with valid credentials
