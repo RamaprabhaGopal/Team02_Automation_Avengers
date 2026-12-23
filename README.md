@@ -14,16 +14,19 @@ UI test automation framework for the LMS Portal, built with Playwright and Gherk
 
 ## Project Structure
 
-├── features/ # Gherkin feature files
-├── steps/ # Step definitions
-├── pages/ # Page objects (LoginPage, HomePage, ProgramPage, BatchPage, LogoutPage)
-├── utils/ # Credentials, logger, helpers
-├── test-data/ # Excel and other test data
-├── fixtures.js # Playwright-BDD fixtures and session restore
-├── global-setup.js # One-time login that saves the session
+```text
+.
+├── features/            # Gherkin feature files
+├── steps/               # Step definitions
+├── pages/               # Page objects (LoginPage, HomePage, ProgramPage, BatchPage, LogoutPage)
+├── utils/               # Credentials, logger, helpers
+├── test-data/           # Excel and other test data
+├── fixtures.js          # Playwright-BDD fixtures and session restore
+├── global-setup.js      # One-time login that saves the session
 ├── playwright.config.js # Playwright and BDD configuration
-├── .auth/ # Saved session (git-ignored)
-└── .env # Environment variables (git-ignored)
+├── .auth/               # Saved session (git-ignored)
+└── .env                 # Environment variables (git-ignored)
+```
 
 
 ## Setup
